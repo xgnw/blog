@@ -50,6 +50,24 @@ theme:
       person_two_avatar: ""
       person_two_qq: "39925894"
 
+    signpost:
+      enabled: true
+      locations:
+        - text: 我在武汉很想你
+          name: 爸比娃娃的自留地
+          sub: 主站 · 记录生活灵感
+          url: https://888333.xyz/
+          avatar: ''
+        - text: 我在安徽很想你
+          name: 安庆分站
+          sub: 长江之畔
+          url: ''
+          avatar: ''
+        - text: 我在四川很想你
+          name: 成都分站
+          sub: 天府之国
+          url: ''
+          avatar: https://api.dicebear.com/7.x/identicon/svg?seed=chengdu
   styles:
     background_color: "#ffffff"
     background_image: ""

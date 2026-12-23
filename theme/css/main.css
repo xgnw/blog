@@ -5512,9 +5512,9 @@ body::-webkit-scrollbar {
   }
 }
 
-/* 站点路牌（sidebar-locnav）：左侧栏微动卡片，西/东循环切换站点 */
+/* 站点路牌（sidebar-locnav）：与恩爱计时 / 站点标签 / 站点分类 同一套分区块样式 */
 :root {
-  --locnav-head-bg: #0969da;
+  --locnav-head-bg: var(--accent);
   --locnav-hover-bg: rgb(9 105 218 / 0.08);
 }
 
@@ -5524,21 +5524,36 @@ html[data-color-scheme="dark"] body {
 }
 
 .sidebar-locnav {
+  border-top: 1px solid var(--border);
   margin-top: 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--canvas);
-  box-shadow: 0 1px 0 rgb(31 35 40 / 0.04);
-  animation: locnav-fade-in 0.5s ease both;
+  padding-top: 16px;
+}
+
+.sidebar-locnav-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg);
+  font-size: 14px;
+}
+
+.sidebar-locnav-heading iconify-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--fg-muted);
+}
+
+.locnav-board {
+  margin-top: 12px;
 }
 
 .locnav-head {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 58px;
+  min-height: 54px;
   padding: 10px 12px;
+  border-radius: 8px;
   background: var(--locnav-head-bg);
   color: #fff;
   font-size: 16px;
@@ -5548,8 +5563,8 @@ html[data-color-scheme="dark"] body {
   transition: letter-spacing 0.35s ease;
 }
 
-.sidebar-locnav:hover .locnav-head {
-  letter-spacing: 0.2em;
+.locnav-board:hover .locnav-head {
+  letter-spacing: 0.18em;
 }
 
 .locnav-foot {
@@ -5557,7 +5572,7 @@ html[data-color-scheme="dark"] body {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding: 8px 6px;
+  margin-top: 6px;
 }
 
 .locnav-dir {
@@ -5565,9 +5580,9 @@ html[data-color-scheme="dark"] body {
   align-items: center;
   gap: 2px;
   flex: 0 0 auto;
-  padding: 4px 7px;
+  padding: 4px 6px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--fg-muted);
   font: inherit;
@@ -5612,8 +5627,8 @@ html[data-color-scheme="dark"] body {
 }
 
 .locnav-avatar {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 1px solid var(--border);
   object-fit: cover;
@@ -5630,7 +5645,7 @@ html[data-color-scheme="dark"] body {
 }
 
 .locnav-name {
-  max-width: 132px;
+  max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5639,7 +5654,7 @@ html[data-color-scheme="dark"] body {
 }
 
 .locnav-sub {
-  max-width: 132px;
+  max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5647,22 +5662,7 @@ html[data-color-scheme="dark"] body {
   font-size: 11px;
 }
 
-@keyframes locnav-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .sidebar-locnav {
-    animation: none;
-  }
-
   .locnav-head,
   .locnav-dir span {
     transition: none;

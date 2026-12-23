@@ -30,7 +30,7 @@ npm run serve    # 用 serve 起一个静态服务器预览 dist/
 
 不想敲命令就双击根目录的 `启动客户端.bat`（Windows）：文章、页面、瞬间、图库、友链、评论都能在里面改，右上角按钮直接构建和部署到 Cloudflare Pages。
 
-客户端可以管理：站点信息、菜单与图标、页脚显示顺序（拖拽 / ↑↓ 调整后写回 `content/site.yaml` 的 `theme.footer.order`）、在线状态 emoji 选择器（带气泡预览）等。用法见 `desktop/README.md`。
+客户端可以管理：站点信息、菜单与图标、页脚显示顺序（拖拽 / ↑↓ 调整后写回 `content/site.yaml` 的 `theme.footer.order`）、侧栏站点路牌（牌头 / 站点名 / 副标题 / 链接 / 头像，可增删排序）、在线状态 emoji 选择器（带气泡预览）等。用法见 `desktop/README.md`。
 
 客户端用的是 Electron 自带的那个 Node 运行时，**本机不用装 Node.js**，构建脚本和 `wrangler` 都跑在它上面；部署前只需保证这台机器 `wrangler login` 过一次。安装包用 electron-builder 打成免安装 exe（约 118 MB，`desktop/release/HaloStaticStudio-1.0.0.exe`，不进仓库）。
 
@@ -280,7 +280,18 @@ npx wrangler d1 execute halo-comments --remote --command "SELECT path, count FRO
 
 ### 侧栏站点路牌
 
-`theme/templates/partials/layout.html` 的 `.sidebar-more` 里第一块是站点路牌（`.sidebar-locnav`），站点列表写在同段的 `<script type="application/json" data-location-data>` 中，字段：`text` 牌头 / `name` 站点名 / `sub` 副标题 / `url` 链接 / `avatar` 头像。切换逻辑是 `theme/js/main.ts` 里的 `setupLocationSignage()`，样式在 `theme/css/main.css` 的 `.sidebar-locnav` 段。
+首页左栏「更多信息」区第一块是站点路牌（`.sidebar-locnav`），和「恩爱计时 / 站点标签 / 站点分类」同一套分区块样式。数据在 `content/site.yaml` 的 `theme.sidebar.signpost` 下：
+
+```yaml
+theme:
+  sidebar:
+    signpost:
+      enabled: true
+      locations:
+        - { text: 我在武汉很想你, name: 爸比娃娃的自留地, sub: 主站 · 记录生活灵感, url: https://888333.xyz/, avatar: "" }
+```
+
+字段：`text` 牌头 / `name` 站点名 / `sub` 副标题（空则隐藏）/ `url` 链接（空则不可点）/ `avatar` 头像（空则隐藏）。切换逻辑在 `theme/js/main.ts` 的 `setupLocationSignage()`，桌面客户端「站点设置」里也能直接改（含增删排序）。
 ## 配套的 Hexo / Hugo 主题
 
 同一套界面和功能已经移植成两个能独立使用的主题，**各自单独一个仓库**，不在本仓库内：

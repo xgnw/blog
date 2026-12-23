@@ -2345,18 +2345,18 @@ setupPageScrollButtons();
 function setupLocationSignage() {
   const root = document.querySelector<HTMLElement>("[data-location-signage]");
   if (!root) return;
-  const dataNode = root.querySelector<HTMLScriptElement>("[data-location-data]");
-  if (!dataNode) return;
 
-  type Location = { text?: string; name?: string; sub?: string; url?: string; avatar?: string };
-  let list: Location[] = [];
-  try {
-    list = JSON.parse(dataNode.textContent || "[]") as Location[];
-  } catch {
-    return;
-  }
-  if (!Array.isArray(list) || !list.length) return;
-  dataNode.remove();
+  type Location = { text: string; name: string; sub: string; url: string; avatar: string };
+  const list: Location[] = Array.from(root.querySelectorAll<HTMLElement>("[data-loc-item]"))
+    .map((node) => ({
+      text: node.dataset.locText || "",
+      name: node.dataset.locName || "",
+      sub: node.dataset.locSub || "",
+      url: node.dataset.locUrl || "",
+      avatar: node.dataset.locAvatar || "",
+    }))
+    .filter((item) => item.text || item.name);
+  if (!list.length) return;
 
   const textNode = root.querySelector<HTMLElement>("[data-loc-text]");
   const nameNode = root.querySelector<HTMLElement>("[data-loc-name]");

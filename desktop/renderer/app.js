@@ -1750,6 +1750,8 @@ const startTask = async (kind) => {
 /* ------------------------------ 设置 ------------------------------ */
 
 let settingsRaw = "";
+// 保存时保留图标块里表单覆盖不到的字段（如 custom_menu_icons），避免被整体覆盖丢数据
+let settingsIconBase = {};
 
 /* ------------------------------ 站点设置 ------------------------------ */
 
@@ -2047,14 +2049,13 @@ const cfgListRow = (cols, item) =>
     })
     .join("")}<button class="btn btn-ghost btn-sm" data-del-row title="删除这项">✕</button></div>`;
 
+const cfgListBody = (path, cols, items) =>
+  `<div class="list-editor" data-list="${path}" data-cols="${esc(JSON.stringify(cols))}">${(items || [])
+    .map((item) => cfgListRow(cols, item))
+    .join("")}</div><button class="btn btn-sm btn-ghost" data-add-row="${path}">+ 添加一行</button>`;
+
 const cfgList = (title, path, cols, items, note) =>
-  cfgCard(
-    title,
-    note,
-    `<div class="list-editor" data-list="${path}" data-cols="${esc(JSON.stringify(cols))}">${(items || [])
-      .map((item) => cfgListRow(cols, item))
-      .join("")}</div><button class="btn btn-sm btn-ghost" data-add-row="${path}">+ 添加一行</button>`,
-  );
+  cfgCard(title, note, cfgListBody(path, cols, items));
 
 const ICON_SLOTS = [
   ["home", "首页", "octicon:home-16"],
@@ -2129,11 +2130,13 @@ const collectLists = () => {
 const renderSettings = async (box) => {
   const { raw, data } = await ipcApi.config.load();
   settingsRaw = raw;
+  settingsIconBase = data.theme?.icons || {};
   const site = data.site || {};
   const basic = data.theme?.basic || {};
   const ann = data.theme?.announcement || {};
   const side = data.theme?.sidebar || {};
   const love = side.love || {};
+  const signpost = side.signpost || {};
   const styles = data.theme?.styles || {};
   const business = data.theme?.business || {};
   const sponsor = data.theme?.sponsor || {};
@@ -2270,6 +2273,26 @@ const renderSettings = async (box) => {
               placeholder: "留空则用站点 Logo",
             }),
           ),
+        ].join(""),
+      )}
+
+      ${cfgCard(
+        "站点路牌",
+        "首页侧栏的路牌：「西 / 东」循环切换站点，手机上收在「更多信息」里",
+        [
+          cfgCheck("显示站点路牌", "theme.sidebar.signpost.enabled", signpost.enabled !== false),
+          cfgListBody(
+            "theme.sidebar.signpost.locations",
+            [
+              { key: "text", label: "牌头文字", placeholder: "我在武汉很想你" },
+              { key: "name", label: "站点名", placeholder: "爸比娃娃的自留地" },
+              { key: "sub", label: "副标题", placeholder: "留空则不显示" },
+              { key: "url", label: "站点链接", placeholder: "留空则不可点" },
+              { key: "avatar", label: "小头像", placeholder: "留空则不显示" },
+            ],
+            signpost.locations,
+          ),
+          '<p class="hint" style="margin-top:10px">列表顺序就是点击「东」的切换顺序，第一项是默认显示的站点。</p>',
         ].join(""),
       )}
 
@@ -2585,7 +2608,13 @@ const renderSettings = async (box) => {
     });
     const blocks = collectLists();
     const icons = collectIcons();
-    if (icons) blocks["theme.icons"] = icons;
+    if (icons) {
+      // 只有真的改过图标才重写整块，避免无谓丢掉块内注释与自定义项
+      const changed = Object.keys(icons).some(
+        (key) => String(icons[key] ?? "") !== String(settingsIconBase[key] ?? ""),
+      );
+      if (changed) blocks["theme.icons"] = { ...settingsIconBase, ...icons };
+    }
     try {
       const scalars = await ipcApi.config.patch(patch);
       const lists = await ipcApi.config.patchBlock(blocks);

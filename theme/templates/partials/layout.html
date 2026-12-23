@@ -411,26 +411,37 @@
             <iconify-icon icon="octicon:chevron-down-16" aria-hidden="true"></iconify-icon>
           </label>
           <div class="sidebar-more">
-          <section class="sidebar-locnav" data-location-signage>
-            <div class="locnav-head" data-loc-text>我在贵州很想你</div>
-            <div class="locnav-foot">
-              <button class="locnav-dir locnav-dir-prev" type="button" data-loc-prev aria-label="上一个站点"><span aria-hidden="true">◀</span>西</button>
-              <a class="locnav-center" data-loc-link href="https://888333.xyz/" target="_blank" rel="noopener">
-                <img class="locnav-avatar" data-loc-avatar alt="" hidden />
-                <span class="locnav-center-text">
-                  <span class="locnav-name" data-loc-name>83小驿站站</span>
-                  <span class="locnav-sub" data-loc-sub>主站 · 记录生活灵感</span>
-                </span>
-              </a>
-              <button class="locnav-dir locnav-dir-next" type="button" data-loc-next aria-label="下一个站点">东<span aria-hidden="true">▶</span></button>
+          <section
+            class="sidebar-locnav"
+            data-location-signage
+            th:if="${theme.config.sidebar.signpost != null and theme.config.sidebar.signpost.enabled != false}"
+            th:with="signpost=${theme.config.sidebar.signpost}"
+          >
+            <div class="sidebar-locnav-heading">
+              <iconify-icon icon="octicon:location-16" aria-hidden="true"></iconify-icon>
+              <strong>站点路牌</strong>
             </div>
-            <script type="application/json" data-location-data>
-              [
-                { "text": "我在贵州很想你", "name": "83小驿站站", "sub": "主站 · 记录生活灵感", "url": "https://888333.xyz/", "avatar": "" },
-                { "text": "我在安徽很想你", "name": "安庆分站", "sub": "长江之畔", "url": "", "avatar": "" },
-                { "text": "我在四川很想你", "name": "成都分站", "sub": "天府之国", "url": "", "avatar": "https://api.dicebear.com/7.x/identicon/svg?seed=chengdu" }
-              ]
-            </script>
+            <div class="locnav-board">
+              <div class="locnav-head" data-loc-text>我在武汉很想你</div>
+              <div class="locnav-foot">
+                <button class="locnav-dir locnav-dir-prev" type="button" data-loc-prev aria-label="上一个站点"><span aria-hidden="true">◀</span>西</button>
+                <a class="locnav-center" data-loc-link href="https://888333.xyz/" target="_blank" rel="noopener">
+                  <img class="locnav-avatar" data-loc-avatar alt="" hidden />
+                  <span class="locnav-center-text">
+                    <span class="locnav-name" data-loc-name>爸比娃娃的自留地</span>
+                    <span class="locnav-sub" data-loc-sub>主站 · 记录生活灵感</span>
+                  </span>
+                </a>
+                <button class="locnav-dir locnav-dir-next" type="button" data-loc-next aria-label="下一个站点">东<span aria-hidden="true">▶</span></button>
+              </div>
+            </div>
+            <div class="locnav-dataset" hidden>
+              <div
+                th:each="loc : ${signpost.locations}"
+                data-loc-item
+                th:attr="data-loc-text=${loc.text},data-loc-name=${loc.name},data-loc-sub=${loc.sub},data-loc-url=${loc.url},data-loc-avatar=${loc.avatar}"
+              ></div>
+            </div>
           </section>
           <section
             class="sidebar-wechat"
