@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>博客客户端 · Tauri</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">博</span>
+    <div>
+      <div class="brand-title">博客客户端 <span class="tag">Tauri 最小版</span></div>
+      <div class="brand-sub" id="rootPath">正在定位站点目录…</div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="btnOpen">打开目录</button>
+    <button class="btn" id="btnBuild">构建站点</button>
+    <button class="btn btn-primary" id="btnSave">保存 <kbd>Ctrl</kbd>+<kbd>S</kbd></button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="side">
+    <nav class="tabs">
+      <button class="tab is-active" data-view="posts">文章 <span class="count" id="postCount">0</span></button>
+      <button class="tab" data-view="site">站点设置</button>
+    </nav>
+
+    <div class="side-body" id="sidePosts">
+      <input class="search" id="search" placeholder="搜索标题 / 文件名" />
+      <ul class="post-list" id="postList"></ul>
+    </div>
+
+    <div class="side-body is-hidden" id="sideSite">
+      <p class="hint">改完点右上角「保存」，只改对应那一行，注释和顺序都会保留。</p>
+    </div>
+  </aside>
+
+  <section class="main" id="mainPosts">
+    <div class="editor-head">
+      <span class="file" id="curFile">未选择文章</span>
+      <span class="dirty" id="dirty">已保存</span>
+    </div>
+    <textarea id="editor" spellcheck="false" placeholder="从左边选一篇文章开始编辑…"></textarea>
+  </section>
+
+  <section class="main is-hidden" id="mainSite">
+    <div class="editor-head"><span class="file">content/site.yaml</span><span class="dirty">改完逐项保存</span></div>
+    <div class="form" id="siteForm">
+      <label>站点标题 <span class="key">site.title</span><input data-key="site.title" /></label>
+      <label>站点地址 <span class="key">site.url</span><input data-key="site.url" /></label>
+      <label>站点描述 <span class="key">site.description</span><input data-key="site.description" /></label>
+      <label>Logo 路径 <span class="key">site.logo</span><input data-key="site.logo" /></label>
+      <label>侧栏名字 <span class="key">theme.basic.name</span><input data-key="theme.basic.name" /></label>
+      <label>侧栏一句话 <span class="key">theme.basic.description</span><input data-key="theme.basic.description" /></label>
+    </div>
+  </section>
+</main>
+
+<footer class="statusbar"><span id="status">就绪</span><span class="spacer"></span><span id="ver"></span></footer>
+
+<script src="app.js"></script>
+</body>
+</html>

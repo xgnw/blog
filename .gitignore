@@ -9,3 +9,6 @@ dev.err.log
 desktop/node_modules/
 desktop/release/
 tools/.icon-cache/
+desktop-tauri/src-tauri/target/
+desktop-tauri/src-tauri/gen/
+InstallationLog.txt
