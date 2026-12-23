@@ -2,7 +2,7 @@
 # 这份文件替代 Halo 后台的「基本设置 + 主题设置」，改完重新构建即可生效。
 site:
   title: 爸比娃娃
-  url: https://a.432600.xyz
+  url: https://blog.432600.xyz
   # 头像 / 顶部 Logo，建议放在 public/ 下用绝对路径
   logo: /avatar.svg
   description: 记录运维、折腾与生活

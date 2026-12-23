@@ -1,6 +1,6 @@
 # Halo Static Studio（桌面客户端）
 
-管理 `halo-theme-github-static` 这个静态站点的小工具，定位和 [HexoHub](https://github.com/forever218/HexoHub) 类似：把改 Markdown、跑命令、发布这些事挪到一个窗口里。
+管理 `xgnw-blog` 这个静态站点的小工具，定位和 [HexoHub](https://github.com/forever218/HexoHub) 类似：把改 Markdown、跑命令、发布这些事挪到一个窗口里。
 
 技术栈是 Electron + 原生 JS，没有构建步骤，改完代码直接重启即可。
 

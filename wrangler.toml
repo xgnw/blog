@@ -1,7 +1,8 @@
 # Cloudflare Pages 配置
-# 部署：npx wrangler pages deploy dist --project-name halo-theme-github-static
-# （带评论时用 `npx wrangler pages deploy` 让 functions/ 一起打包）
-name = "halo-theme-github-static"
+# 部署：正常走 GitHub 自动构建（github.com/xgnw/blog → Cloudflare Pages 项目 xgnw-blog）
+# 应急直传：npx wrangler pages deploy dist --branch main
+# （带评论时用 `npx wrangler pages deploy` 让 functions/ 一起打包；Git 构建只认面板里的 D1 绑定）
+name = "xgnw-blog"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-01-01"
 

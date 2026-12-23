@@ -2,7 +2,7 @@
   "name": "halo-static-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "桌面客户端：管理 halo-theme-github-static 静态站点",
+  "description": "桌面客户端：管理 xgnw-blog 静态站点",
   "author": "dengchuanfu",
   "main": "main.cjs",
   "scripts": {

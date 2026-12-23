@@ -1,4 +1,4 @@
-# halo-theme-github-static
+# xgnw-blog
 
 把 [halo-theme-github](https://github.com/dengchuanfu/halo-theme-github)（Halo 2 的 GitHub 风格主题）改造成**纯静态站点**，一次构建，可直接部署到 Netlify / Vercel / Cloudflare Pages，不需要 Halo 服务端、不需要 Java、不需要数据库。
 
@@ -115,19 +115,23 @@ taxonomy:
 
 ## 部署
 
-三个平台的产物完全相同，都是 `dist/`。本仓库目前实际运行在 **Cloudflare Pages** 上，线上地址：**https://a.432600.xyz**
+三个平台的产物完全相同，都是 `dist/`。当前线上跑在 **Cloudflare Pages** 上，**直连 GitHub 仓库 [`xgnw/blog`](https://github.com/xgnw/blog) 自动构建**：推送 `main` 就上线，不用再手动传 `dist`。
 
-### 当前线上部署实况
+- 线上地址：**https://blog.432600.xyz**
+- 预览地址：`https://<deployment-id>.xgnw-blog.pages.dev`
+
+### 线上部署实况
 
 | 项目 | 值 |
 | --- | --- |
-| 平台 | Cloudflare Pages |
-| 项目名 | `halo-theme-github-static` |
-| 生产分支 | `main` |
-| 自定义域名 | `https://a.432600.xyz` |
-| 部署预览域名 | `https://<deployment-id>.halo-theme-github-static.pages.dev` |
+| 平台 | Cloudflare Pages（Git 集成） |
+| 项目名 | `xgnw-blog` |
+| 代码来源 | `github.com/xgnw/blog`，生产分支 `main` |
+| 自定义域名 | `https://blog.432600.xyz` |
+| 预览域名 | `https://<deployment-id>.xgnw-blog.pages.dev` |
 | 构建命令 | `npm run build`（= `node tools/build.mjs`） |
 | 输出目录 | `dist`（`wrangler.toml` → `pages_build_output_dir = "dist"`） |
+| 构建环境变量 | `NODE_VERSION=20` |
 | 兼容日期 | `compatibility_date = "2026-01-01"` |
 | Pages Functions | `functions/api/comments.js`、`functions/api/visit.js` |
 | D1 数据库 | `halo-comments`（`c13fce63-90bb-4b4f-b50e-0ed64c117e07`），binding `DB` |
@@ -135,50 +139,48 @@ taxonomy:
 | 旧链接重定向 | `public/_redirects` → `/archives/:name` 301 到 `/posts/:name/` |
 | 404 | `dist/404.html`（由 `theme/templates/404.html` 构建，与其他页同一套页脚） |
 
-> 仓库上 GitHub 之后，Cloudflare Pages 里可以选择 **Connect to Git**（构建命令 `npm run build`、输出目录 `dist`）自动构建；也可以继续用下面的 wrangler 从本地 `dist/` 直传，两者不冲突。
+### 首次接入：新建项目并连仓库
+
+1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，授权 GitHub 后选 `xgnw/blog`。
+2. 构建设置：Framework preset 选 **None**，Build command 填 `npm run build`，Build output directory 填 `dist`，环境变量加一条 `NODE_VERSION=20`。
+3. **Settings → Functions → D1 database bindings**：Variable name 填 `DB`，选 `halo-comments`。**Git 构建只认面板里的绑定**，`wrangler.toml` 里的 `[[d1_databases]]` 只在下面「wrangler 直传」时生效；不绑的话评论和访问统计都会报错。
+4. **Custom domains** → Set up a custom domain → `blog.432600.xyz`。若 `432600.xyz` 的 DNS 也在 Cloudflare：加一条 `CNAME  blog  →  xgnw-blog.pages.dev`（开橙色云）。
+5. 首次构建成功后，wrangler 直传方式依然可用（`wrangler.toml` 里的 `name` / D1 已按新项目名写好）。
+
+### 旧站迁移（保留，不删）
+
+旧的 Pages 项目是 `halo-theme-github-static`，旧域名 `a.432600.xyz`。改名为 `old.432600.xyz`、`a` 停用但解析不删，按顺序做：
+
+1. 旧项目 **Custom domains** → 添加 `old.432600.xyz`，DNS 加 `CNAME  old  →  halo-theme-github-static.pages.dev`。
+2. 打开 `https://old.432600.xyz` 确认看到旧站内容。
+3. 回旧项目，把 `a.432600.xyz` 这条自定义域名**删除绑定**；**DNS 里的 `a` 记录保持原样不删**（只是不再指向任何 Pages 项目，将来要恢复重新加绑定即可）。
+4. 旧项目本体、旧 D1 库（含历史评论 / 访问数据）都不动，随时可以回滚。
+
+> 顺序很重要：先让 `old` 能用，再摘 `a`，不然中间会有一段两个域名都打不开。
 
 ### 每次发版流程
 
 ```bash
-# 1. 构建：esbuild 打包 JS/CSS、内联图标、生成页面 / sitemap / rss / 数据 JSON
-npm run build
+# 1. 把改动提交并推上去，Cloudflare 自动构建（1 分钟左右）
+git add -A && git commit -m "..." && git push origin main
+```
 
-# 2. 部署：必须带 functions/ 一起上传（下面这条就行，wrangler.toml 已写好项目名与输出目录）
-npx wrangler pages deploy dist --project-name halo-theme-github-static --branch main --commit-dirty=true
+本地想先看成品：`npm run build` 后用 `npm run serve`（`dist`，端口 4321）。
+
+需要绕过 Git、直接从本机推 `dist` 时（应急）：
+
+```bash
+npm run build
+npx wrangler pages deploy dist --branch main --commit-dirty=true
 ```
 
 本机没有全局 Node 时，用仓库内置的那份：
 
 ```bash
-node node_modules/wrangler/bin/wrangler.js pages deploy dist \
-  --project-name halo-theme-github-static --branch main --commit-dirty=true
+node node_modules/wrangler/bin/wrangler.js pages deploy dist --branch main --commit-dirty=true
 ```
 
-部署成功后先访问 `<deployment-id>.halo-theme-github-static.pages.dev` 验证，再看自定义域名。自定义域名若还是旧内容，是 Cloudflare 边缘缓存，加随机参数访问一次即可（`https://a.432600.xyz/?v=1`）。
-
-### 图标子集（改菜单 / 改图标时）
-
-菜单图标来自 `tools/icons-subset.json`（已提交）。**改了图标名要重新抓一次**，顺序必须是 build → fetch-icons → build：
-
-```bash
-npm run build              # 先构建，收集模板里用到的图标名
-node tools/fetch-icons.mjs  # 下载图标（需要能访问 cdn.jsdelivr.net）
-npm run build              # 再构建，把新图标内联进 dist/assets/local-icons.js
-```
-
-线上不依赖任何图标 CDN；`fetch-icons.mjs` 在图标集没有声明尺寸时按 Iconify 规范默认 16px（写成 24 会出现「图标偏上、偏小」的经典问题）。
-
-### 首次在新账号 / 新项目部署
-
-```bash
-npx wrangler login
-npx wrangler pages project create halo-theme-github-static --production-branch main
-npx wrangler d1 create halo-comments        # 把返回的 database_id 填进 wrangler.toml
-npx wrangler d1 execute halo-comments --remote --file comments/schema.sql   # 评论表
-npx wrangler d1 execute halo-comments --remote --file comments/visits.sql   # 访问统计表
-npm run build
-npx wrangler pages deploy dist --project-name halo-theme-github-static --branch main
-```
+部署成功后先访问 `<deployment-id>.xgnw-blog.pages.dev` 验证，再看自定义域名。自定义域名若还是旧内容，是 Cloudflare 边缘缓存，加随机参数访问一次即可（`https://blog.432600.xyz/?v=1`）。
 
 ### Netlify
 
@@ -334,7 +336,7 @@ theme:
 
 ## 备份包
 
-`halo-theme-github-static-backup-<日期>.zip` 是整站备份，解压后即可还原或迁走。当前包体约 9.4 MB / 162 个文件；上传 GitHub 建议用仓库的 **Releases → 附件**，或直接提交到仓库里（远低于 100 MB 单文件限制）。
+`xgnw-blog-backup-<日期>.zip` 是整站备份，解压后即可还原或迁走。当前包体约 9.4 MB / 162 个文件；上传 GitHub 建议用仓库的 **Releases → 附件**，或直接提交到仓库里（远低于 100 MB 单文件限制）。
 
 | 包含 | 说明 |
 | --- | --- |
@@ -353,12 +355,12 @@ theme:
 还原步骤：
 
 ```bash
-unzip halo-theme-github-static-backup-<日期>.zip
-cd halo-theme-github-static
+unzip xgnw-blog-backup-<日期>.zip
+cd xgnw-blog
 npm install
 npm run build          # 重新生成 dist/
 npx wrangler login
-npx wrangler pages deploy dist --project-name halo-theme-github-static --branch main
+npx wrangler pages deploy dist --branch main
 ```
 
 > 备份包只含代码与构建产物，**不含 D1 里的评论和访问数据**。要一起备份线上数据，导出：
