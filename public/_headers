@@ -1,0 +1,9 @@
+# Cloudflare Pages 自定义缓存头（构建时会被复制到 dist/）
+/assets/chunks/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*
+  X-Content-Type-Options: nosniff

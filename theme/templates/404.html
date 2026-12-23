@@ -1,0 +1,70 @@
+<include
+  src="layout.html"
+  activeHome=""
+  activePosts=""
+  activeProjects=""
+  activePackages=""
+  shellClass="github-shell-full"
+  sidebarClass="is-hidden"
+  contentClass="content-column-full not-found-column"
+>
+  <template name="head">
+    <title th:text="|页面不存在 - ${site.title}|">页面不存在</title>
+    <style>
+      .not-found-column {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - var(--sticky-header-height, 60px) - 180px);
+      }
+
+      .not-found {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 520px;
+        padding: 48px 24px;
+        text-align: center;
+      }
+
+      .not-found h1 {
+        font-size: 32px;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .not-found p {
+        color: var(--fg-muted);
+        margin: 0;
+      }
+
+      .not-found .profile-button {
+        align-self: center;
+        margin-top: 8px;
+        width: auto;
+      }
+
+      @media (max-width: 720px) {
+        .not-found-column {
+          min-height: calc(100vh - 240px);
+        }
+
+        .not-found {
+          padding: 32px 16px;
+        }
+
+        .not-found h1 {
+          font-size: 26px;
+        }
+      }
+    </style>
+  </template>
+
+  <section class="not-found">
+    <p class="links-eyebrow">404 Not Found</p>
+    <h1>这里什么都没有</h1>
+    <p>页面可能已经被移动、删除，或者链接拼错了。</p>
+    <a class="profile-button" th:href="@{/}">返回首页</a>
+  </section>
+</include>

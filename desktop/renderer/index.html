@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Halo Static Studio</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">M</span>
+          <div class="brand-text">
+            <strong>Static Studio</strong>
+            <span>halo-theme-github</span>
+          </div>
+        </div>
+
+        <nav class="nav" id="nav">
+          <p class="nav-label">内容</p>
+          <button class="nav-item is-active" data-view="posts">文章<span class="nav-count" id="count-posts">0</span></button>
+          <button class="nav-item" data-view="moments">瞬间<span class="nav-count" id="count-moments">0</span></button>
+          <button class="nav-item" data-view="photos">图库<span class="nav-count" id="count-photos">0</span></button>
+          <button class="nav-item" data-view="works">作品<span class="nav-count" id="count-works">0</span></button>
+          <button class="nav-item" data-view="links">友链</button>
+
+          <p class="nav-label">网站页面</p>
+          <div id="page-nav" class="page-nav"></div>
+
+          <p class="nav-label">其它</p>
+          <button class="nav-item" data-view="pages">页面<span class="nav-count" id="count-pages">0</span></button>
+          <button class="nav-item" data-view="love-todos">情侣清单<span class="nav-count" id="count-love-todos">0</span></button>
+
+          <p class="nav-label">运营</p>
+          <button class="nav-item" data-view="comments">评论</button>
+          <button class="nav-item" data-view="deploy">构建与部署</button>
+
+          <p class="nav-label">配置</p>
+          <button class="nav-item" data-view="menu">顶部菜单<span class="nav-count" id="count-menu">0</span></button>
+          <button class="nav-item" data-view="footer">页脚顺序</button>
+          <button class="nav-item" data-view="settings">站点设置</button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <span class="dot" id="site-dot"></span>
+          <div class="foot-text">
+            <strong id="site-title">加载中…</strong>
+            <span id="site-url"></span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <h1 id="view-title">文章</h1>
+          <div class="topbar-actions" id="topbar-actions"></div>
+        </header>
+        <section class="workspace" id="workspace"></section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+    <script src="app.js"></script>
+  </body>
+</html>

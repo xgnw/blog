@@ -1,0 +1,592 @@
+[
+  {
+    "name": "C.C.",
+    "from": "CODE GEASS",
+    "avatar": "/characters/avatars/1111.png"
+  },
+  {
+    "name": "黑雪姬",
+    "from": "加速世界",
+    "avatar": "/characters/avatars/46305.png"
+  },
+  {
+    "name": "仓岛千百合",
+    "from": "加速世界",
+    "avatar": "/characters/avatars/49635.png"
+  },
+  {
+    "name": "筒隐月子",
+    "from": "变态王子与不笑猫",
+    "avatar": "/characters/avatars/42469.jpg"
+  },
+  {
+    "name": "小豆梓",
+    "from": "变态王子与不笑猫",
+    "avatar": "/characters/avatars/52819.jpg"
+  },
+  {
+    "name": "明石",
+    "from": "四叠半神话大系",
+    "avatar": "/characters/avatars/31522.png"
+  },
+  {
+    "name": "松前绪花",
+    "from": "花开伊吕波",
+    "avatar": "/characters/avatars/36184.png"
+  },
+  {
+    "name": "阿库娅",
+    "from": "为美好的世界献上祝福！",
+    "avatar": "/characters/avatars/89362.png"
+  },
+  {
+    "name": "惠惠",
+    "from": "为美好的世界献上祝福！",
+    "avatar": "/characters/avatars/89361.png"
+  },
+  {
+    "name": "满舰饰真子",
+    "from": "KILL la KILL",
+    "avatar": "/characters/avatars/87511.png"
+  },
+  {
+    "name": "北白川玉子",
+    "from": "玉子市场",
+    "avatar": "/characters/avatars/74850.png"
+  },
+  {
+    "name": "爱丽丝·滋贝鲁库",
+    "from": "刀剑神域",
+    "avatar": "/characters/avatars/75450.jpg"
+  },
+  {
+    "name": "结城明日奈",
+    "from": "刀剑神域",
+    "avatar": "/characters/avatars/36828.png"
+  },
+  {
+    "name": "桐谷直叶",
+    "from": "刀剑神域",
+    "avatar": "/characters/avatars/36831.png"
+  },
+  {
+    "name": "朝田诗乃",
+    "from": "刀剑神域",
+    "avatar": "/characters/avatars/55147.png"
+  },
+  {
+    "name": "赫萝",
+    "from": "狼与香辛料",
+    "avatar": "/characters/avatars/7373.jpg"
+  },
+  {
+    "name": "楪祈",
+    "from": "罪恶王冠",
+    "avatar": "/characters/avatars/43280.png"
+  },
+  {
+    "name": "校条祭",
+    "from": "罪恶王冠",
+    "avatar": "/characters/avatars/46083.jpg"
+  },
+  {
+    "name": "萌田薰子",
+    "from": "Comic Girls",
+    "avatar": "/characters/avatars/125014.jpg"
+  },
+  {
+    "name": "人类小姐",
+    "from": "人类衰退之后",
+    "avatar": "/characters/avatars/65607.png"
+  },
+  {
+    "name": "古河渚",
+    "from": "CLANNAD",
+    "avatar": "/characters/avatars/4604.png"
+  },
+  {
+    "name": "由比滨结衣",
+    "from": "我的青春恋爱物语果然有问题",
+    "avatar": "/characters/avatars/67069.png"
+  },
+  {
+    "name": "古贺朋绘",
+    "from": "青春笨蛋少年系列",
+    "avatar": "/characters/avatars/127840.jpg"
+  },
+  {
+    "name": "樱岛麻衣",
+    "from": "青春笨蛋少年系列",
+    "avatar": "/characters/avatars/127222.png"
+  },
+  {
+    "name": "白",
+    "from": "No Game No Life",
+    "avatar": "/characters/avatars/82525.png"
+  },
+  {
+    "name": "史蒂芬妮·多拉",
+    "from": "No Game No Life",
+    "avatar": "/characters/avatars/82527.png"
+  },
+  {
+    "name": "吉普莉尔",
+    "from": "No Game No Life",
+    "avatar": "/characters/avatars/87887.png"
+  },
+  {
+    "name": "凉宫春日",
+    "from": "凉宫春日系列",
+    "avatar": "/characters/avatars/251.png"
+  },
+  {
+    "name": "長門有希",
+    "from": "凉宫春日系列",
+    "avatar": "/characters/avatars/249.png"
+  },
+  {
+    "name": "初春饰利",
+    "from": "魔法禁书目录",
+    "avatar": "/characters/avatars/20622.jpg"
+  },
+  {
+    "name": "雷姆",
+    "from": "Re：从零开始的异世界生活",
+    "avatar": "/characters/avatars/88575.png"
+  },
+  {
+    "name": "惣流·明日香·兰格雷",
+    "from": "新世纪福音战士",
+    "avatar": "/characters/avatars/94.png"
+  },
+  {
+    "name": "宫内莲华",
+    "from": "悠哉日常大王",
+    "avatar": "/characters/avatars/54151.jpg"
+  },
+  {
+    "name": "丹生谷森夏",
+    "from": "中二病也要谈恋爱",
+    "avatar": "/characters/avatars/65871.png"
+  },
+  {
+    "name": "小鸟游六花",
+    "from": "中二病也要谈恋爱",
+    "avatar": "/characters/avatars/65865.png"
+  },
+  {
+    "name": "宇佐美瑞希",
+    "from": "这个美术社大有问题!",
+    "avatar": "/characters/avatars/82335.png"
+  },
+  {
+    "name": "佐仓千代",
+    "from": "月刊少女野崎君",
+    "avatar": "/characters/avatars/87271.jpg"
+  },
+  {
+    "name": "蓝兔",
+    "from": "虹猫蓝兔七侠传",
+    "avatar": "/characters/avatars/3204594.jpg"
+  },
+  {
+    "name": "小敏",
+    "from": "凸变英雄 BABA",
+    "avatar": "/characters/avatars/122249.png"
+  },
+  {
+    "name": "高仓阳毬",
+    "from": "回转企鹅罐",
+    "avatar": "/characters/avatars/43009.png"
+  },
+  {
+    "name": "伊卡洛斯",
+    "from": "天降之物",
+    "avatar": "/characters/avatars/21150.png"
+  },
+  {
+    "name": "千反田爱瑠",
+    "from": "冰菓",
+    "avatar": "/characters/avatars/55133.png"
+  },
+  {
+    "name": "我妻由乃",
+    "from": "未来日记",
+    "avatar": "/characters/avatars/4963.png"
+  },
+  {
+    "name": "岛田美波",
+    "from": "笨蛋测验召唤兽",
+    "avatar": "/characters/avatars/29563.png"
+  },
+  {
+    "name": "本间芽衣子",
+    "from": "我们仍未知道那天所看见的花的名字",
+    "avatar": "/characters/avatars/40592.png"
+  },
+  {
+    "name": "Kuroniko",
+    "from": "海马",
+    "avatar": "/characters/avatars/12632.png"
+  },
+  {
+    "name": "西宫硝子",
+    "from": "声之形",
+    "avatar": "/characters/avatars/80243.png"
+  },
+  {
+    "name": "山内樱良",
+    "from": "我想吃掉你的胰脏",
+    "avatar": "/characters/avatars/127118.jpg"
+  },
+  {
+    "name": "薇尔莉特·伊芙加登",
+    "from": "紫罗兰永恒花园",
+    "avatar": "/characters/avatars/90169.png"
+  },
+  {
+    "name": "千斗五十铃",
+    "from": "甘城光辉游乐园",
+    "avatar": "/characters/avatars/87970.png"
+  },
+  {
+    "name": "康娜卡姆依",
+    "from": "小林家的龙女仆",
+    "avatar": "/characters/avatars/120974.png"
+  },
+  {
+    "name": "邪神酱",
+    "from": "邪神与厨二病少女",
+    "avatar": "/characters/avatars/126884.jpg"
+  },
+  {
+    "name": "枝垂萤",
+    "from": "粗点心战争",
+    "avatar": "/characters/avatars/89119.png"
+  },
+  {
+    "name": "远藤沙耶",
+    "from": "粗点心战争",
+    "avatar": "/characters/avatars/89170.png"
+  },
+  {
+    "name": "真木夏绪",
+    "from": "恋爱研究所",
+    "avatar": "/characters/avatars/74271.png"
+  },
+  {
+    "name": "柏崎星奈",
+    "from": "我的朋友很少",
+    "avatar": "/characters/avatars/37514.png"
+  },
+  {
+    "name": "羽濑川小鸠",
+    "from": "我的朋友很少",
+    "avatar": "/characters/avatars/37698.png"
+  },
+  {
+    "name": "蓝原延珠",
+    "from": "漆黑的子弹",
+    "avatar": "/characters/avatars/74621.jpg"
+  },
+  {
+    "name": "玉置亚子",
+    "from": "线上游戏的老婆不可能是女生",
+    "avatar": "/characters/avatars/89757.png"
+  },
+  {
+    "name": "照桥心美",
+    "from": "齐木楠雄的灾难",
+    "avatar": "/characters/avatars/90109.png"
+  },
+  {
+    "name": "加藤惠",
+    "from": "路人女主的养成方法",
+    "avatar": "/characters/avatars/88748.png"
+  },
+  {
+    "name": "日代千鹤",
+    "from": "ReLIFE",
+    "avatar": "/characters/avatars/89426.jpg"
+  },
+  {
+    "name": "藤和艾莉欧",
+    "from": "电波女与青春男",
+    "avatar": "/characters/avatars/36074.png"
+  },
+  {
+    "name": "五更琉璃",
+    "from": "我的妹妹哪有这么可爱！",
+    "avatar": "/characters/avatars/31008.png"
+  },
+  {
+    "name": "雏鹤爱",
+    "from": "龙王的工作!",
+    "avatar": "/characters/avatars/120673.png"
+  },
+  {
+    "name": "源静香",
+    "from": "哆啦A梦",
+    "avatar": "/characters/avatars/8260.png"
+  },
+  {
+    "name": "晓",
+    "from": "记录的地平线",
+    "avatar": "/characters/avatars/81369.jpg"
+  },
+  {
+    "name": "千石抚子",
+    "from": "物语系列",
+    "avatar": "/characters/avatars/22050.jpg"
+  },
+  {
+    "name": "阿良良木火怜",
+    "from": "物语系列",
+    "avatar": "/characters/avatars/24194.jpg"
+  },
+  {
+    "name": "赫斯缇雅",
+    "from": "在地下城寻求邂逅是否搞错了什么",
+    "avatar": "/characters/avatars/87654.jpg"
+  },
+  {
+    "name": "乌丸千岁",
+    "from": "少女编号",
+    "avatar": "/characters/avatars/89573.jpg"
+  },
+  {
+    "name": "三色院堇子",
+    "from": "喜欢本大爷的竟然就你一个？",
+    "avatar": "/characters/avatars/138897.jpg"
+  },
+  {
+    "name": "菊池茜",
+    "from": "女高中生的虚度日常",
+    "avatar": "/characters/avatars/131296.jpg"
+  },
+  {
+    "name": "牧濑红莉栖",
+    "from": "命运石之门",
+    "avatar": "/characters/avatars/34470.png"
+  },
+  {
+    "name": "阿米娅",
+    "from": "明日方舟",
+    "avatar": "/characters/avatars/amiya.jpg"
+  },
+  {
+    "name": "陈",
+    "from": "明日方舟",
+    "avatar": "/characters/avatars/chen.jpg"
+  },
+  {
+    "name": "希达",
+    "from": "天空之城",
+    "avatar": "/characters/avatars/8523.jpg"
+  },
+  {
+    "name": "高木同学",
+    "from": "擅长捉弄人的高木同学",
+    "avatar": "/characters/avatars/120800.jpg"
+  },
+  {
+    "name": "星野日向",
+    "from": "天使降临到了我身边!",
+    "avatar": "/characters/avatars/131477.png"
+  },
+  {
+    "name": "栗山未来",
+    "from": "境界的彼方",
+    "avatar": "/characters/avatars/81751.png"
+  },
+  {
+    "name": "名濑美月",
+    "from": "境界的彼方",
+    "avatar": "/characters/avatars/81753.png"
+  },
+  {
+    "name": "新堂爱",
+    "from": "境界的彼方",
+    "avatar": "/characters/avatars/87627.png"
+  },
+  {
+    "name": "诺艾尔",
+    "from": "天体的秩序",
+    "avatar": "/characters/avatars/88642.png"
+  },
+  {
+    "name": "古宫乃乃香",
+    "from": "天体的秩序",
+    "avatar": "/characters/avatars/88643.png"
+  },
+  {
+    "name": "千户",
+    "from": "少女终末旅行",
+    "avatar": "/characters/avatars/120889.png"
+  },
+  {
+    "name": "立华奏",
+    "from": "Angel Beats!",
+    "avatar": "/characters/avatars/22369.jpg"
+  },
+  {
+    "name": "星野梦美",
+    "from": "星之梦",
+    "avatar": "/characters/avatars/35292.png"
+  },
+  {
+    "name": "藤原千花",
+    "from": "辉夜大小姐想让我告白～天才们的恋爱头脑战～",
+    "avatar": "/characters/avatars/121103.png"
+  },
+  {
+    "name": "四宫辉夜",
+    "from": "辉夜大小姐想让我告白～天才们的恋爱头脑战～",
+    "avatar": "/characters/avatars/120649.png"
+  },
+  {
+    "name": "宫本丽",
+    "from": "学园默示录",
+    "avatar": "/characters/avatars/6044.png"
+  },
+  {
+    "name": "杏子",
+    "from": "黑社会的超能力女儿",
+    "avatar": "/characters/avatars/125362.png"
+  },
+  {
+    "name": "织部凛凛子",
+    "from": "樱花任务",
+    "avatar": "/characters/avatars/121533.png"
+  },
+  {
+    "name": "水野茜",
+    "from": "月色真美",
+    "avatar": "/characters/avatars/121810.png"
+  },
+  {
+    "name": "小珊",
+    "from": "荒川爆笑团",
+    "avatar": "/characters/avatars/28623.png"
+  },
+  {
+    "name": "馆花纱月",
+    "from": "渡君的XX即将崩坏",
+    "avatar": "/characters/avatars/162556.jpg"
+  },
+  {
+    "name": "阿萨兹勒·艾梅莉",
+    "from": "入间同学入魔了！",
+    "avatar": "/characters/avatars/135020.jpg"
+  },
+  {
+    "name": "奏言叶",
+    "from": "理科生坠入情网，故尝试证明。",
+    "avatar": "/characters/avatars/141946.png"
+  },
+  {
+    "name": "莉丝妲黛",
+    "from": "这个勇者明明超强却过分慎重",
+    "avatar": "/characters/avatars/141624.png"
+  },
+  {
+    "name": "琴吹䌷",
+    "from": "轻音少女",
+    "avatar": "/characters/avatars/19568.png"
+  },
+  {
+    "name": "佩可莉姆",
+    "from": "公主连结Re:Dive",
+    "avatar": "/characters/avatars/160247.png"
+  },
+  {
+    "name": "莫妮卡",
+    "from": "心跳文学部",
+    "avatar": "/characters/avatars/monika.png"
+  },
+  {
+    "name": "青山七海",
+    "from": "樱花庄的宠物女孩",
+    "avatar": "/characters/avatars/64167.png"
+  },
+  {
+    "name": "宇崎花",
+    "from": "宇崎学妹想要玩！",
+    "avatar": "/characters/avatars/130665.jpg"
+  },
+  {
+    "name": "一行瑠璃",
+    "from": "HELLO WORLD",
+    "avatar": "/characters/avatars/142131.jpg"
+  },
+  {
+    "name": "宝多六花",
+    "from": "SSSS.GRIDMAN",
+    "avatar": "/characters/avatars/127585.png"
+  },
+  {
+    "name": "莉姆",
+    "from": "异世界迷宫黑心企业",
+    "avatar": "/characters/avatars/206201.png"
+  },
+  {
+    "name": "拉芙塔莉雅",
+    "from": "盾之勇者成名录",
+    "avatar": "/characters/avatars/88889.png"
+  },
+  {
+    "name": "濑乃宫秋穗",
+    "from": "ROBOTICS;NOTES",
+    "avatar": "/characters/avatars/60153.png"
+  },
+  {
+    "name": "后藤一里",
+    "from": "孤独摇滚！",
+    "avatar": "/characters/avatars/257562.png"
+  },
+  {
+    "name": "梅花十三",
+    "from": "刺客五六七",
+    "avatar": "/characters/avatars/147092.png"
+  },
+  {
+    "name": "翠（大舅妈）",
+    "from": "异世界归来的舅舅",
+    "avatar": "/characters/avatars/205570.jpg"
+  },
+  {
+    "name": "阿尼亚",
+    "from": "间谍过家家",
+    "avatar": "/characters/avatars/138100.png"
+  },
+  {
+    "name": "小舟澪",
+    "from": "夏日重现",
+    "avatar": "/characters/avatars/155706.jpg"
+  },
+  {
+    "name": "丽贝卡",
+    "from": "赛伯朋克：边缘行者",
+    "avatar": "/characters/avatars/284163.jpg"
+  },
+  {
+    "name": "艾莉丝·伯雷亚斯·格雷拉特",
+    "from": "无职转生：到了异世界就拿出真本事",
+    "avatar": "/characters/avatars/88349.png"
+  },
+  {
+    "name": "洛琪希·米格路迪亚",
+    "from": "无职转生：到了异世界就拿出真本事",
+    "avatar": "/characters/avatars/88350.png"
+  },
+  {
+    "name": "久保渚咲",
+    "from": "久保同学不放过我",
+    "avatar": "/characters/avatars/164986.png"
+  },
+  {
+    "name": "八奈见杏菜",
+    "from": "败犬女主也太多了！",
+    "avatar": "/characters/avatars/230873.jpg"
+  }
+]

@@ -1,0 +1,173 @@
+<include
+  src="layout.html"
+  activeHome=""
+  activePosts="is-active"
+  activeProjects=""
+  activePackages=""
+  shellClass=""
+  sidebarClass=""
+  contentClass=""
+  showBackToTop="true"
+>
+  <template name="head">
+    <title th:text="|文章 - ${site.title}|">文章</title>
+  </template>
+
+  <section class="repositories-page">
+    <div class="repositories-toolbar">
+      <button class="repository-search" type="button" data-search-trigger aria-label="搜索文章">
+        Find an article...
+      </button>
+      <div class="repository-filters" aria-label="文章筛选">
+        <button
+          class="repository-filter-button"
+          type="button"
+          data-repository-filter="category"
+          aria-expanded="false"
+        >
+          <span data-repository-filter-label>分类</span>
+          <span class="chevron"></span>
+        </button>
+        <button
+          class="repository-filter-button"
+          type="button"
+          data-repository-filter="tag"
+          aria-expanded="false"
+        >
+          <span data-repository-filter-label>标签</span>
+          <span class="chevron"></span>
+        </button>
+        <button
+          class="repository-filter-button"
+          type="button"
+          data-repository-filter="sort"
+          aria-expanded="false"
+        >
+          <span data-repository-filter-label>排序</span>
+          <span class="chevron"></span>
+        </button>
+      </div>
+    </div>
+
+    <ul class="repository-list">
+      <th:block th:each="archive : ${archives.items}">
+        <th:block th:each="month : ${archive.months}">
+          <li
+            class="repository-list-item"
+            th:each="post : ${month.posts}"
+            th:classappend="${theme.config.styles.archive_cover_enabled == true and not #strings.isEmpty(post.spec.cover) ? 'repository-list-item--cover' : ''}"
+            th:style="|--repository-cover: url('${post.spec.cover}')|"
+            th:attr="data-repository-title=${post.spec.title}, data-repository-date=${post.spec.publishTime}"
+          >
+            <div class="repository-list-copy">
+              <div class="repository-list-heading">
+                <h2 class="repository-list-title">
+                  <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}">
+                    Article title
+                  </a>
+                </h2>
+                <span class="repository-title-tags" th:if="${not #lists.isEmpty(post.tags)}">
+                  <a
+                    class="repository-title-tag"
+                    th:each="tag : ${post.tags}"
+                    th:href="@{${tag.status.permalink}}"
+                    th:text="${tag.spec.displayName}"
+                  ></a>
+                </span>
+              </div>
+              <p class="repository-list-desc" th:text="${post.status.excerpt ?: '暂无文章摘要'}">
+                暂无文章摘要
+              </p>
+              <div class="repository-list-meta">
+                <span class="language-dot"></span>
+                <span th:if="${not #lists.isEmpty(post.categories)}">
+                  <a
+                    th:each="cat, catStat : ${post.categories}"
+                    th:if="${catStat.first}"
+                    th:href="@{${cat.status.permalink}}"
+                    th:text="${cat.spec.displayName}"
+                  ></a>
+                </span>
+                <span th:unless="${not #lists.isEmpty(post.categories)}">未分类</span>
+                <time
+                  th:datetime="${post.spec.publishTime}"
+                  th:text="|Updated ${#temporals.format(post.spec.publishTime, 'MMM d')}|"
+                >
+                  Updated now
+                </time>
+              </div>
+            </div>
+            <div class="repository-side">
+              <div class="repository-action-group" aria-label="文章操作">
+                <a
+                  class="repository-action-button"
+                  th:href="@{${post.status.permalink} + '#comments'}"
+                >
+                  <span>评论</span>
+                </a>
+              </div>
+              <div
+                class="repository-engagement"
+                th:attr="data-repository-post-name=${post.metadata.name}, aria-label=|文章互动：${post.stats?.visit ?: 0} 次访问，${post.stats?.comment ?: 0} 条评论|"
+              >
+                <span
+                  class="repository-engagement-metric"
+                  data-engagement-kind="visit"
+                  th:attr="data-engagement-count=${post.stats?.visit ?: 0},data-visit-path=${post.status.permalink}"
+                  title="访问量"
+                >
+                  <iconify-icon icon="octicon:eye-16" aria-hidden="true"></iconify-icon>
+                  <span
+                    class="repository-engagement-value"
+                    th:text="${(post.stats?.visit ?: 0) > 99 ? '99+' : (post.stats?.visit ?: 0)}"
+                    >0</span
+                  >
+                </span>
+                <span
+                  class="repository-engagement-metric"
+                  data-engagement-kind="comment"
+                  th:attr="data-engagement-count=${post.stats?.comment ?: 0},data-comment-path=${post.status.permalink}"
+                  title="评论数"
+                >
+                  <iconify-icon icon="octicon:comment-16" aria-hidden="true"></iconify-icon>
+                  <span
+                    class="repository-engagement-value"
+                    th:text="${(post.stats?.comment ?: 0) > 99 ? '99+' : (post.stats?.comment ?: 0)}"
+                    >0</span
+                  >
+                </span>
+              </div>
+            </div>
+          </li>
+        </th:block>
+      </th:block>
+    </ul>
+  </section>
+
+  <nav class="pagination" th:if="${archives.hasPrevious() || archives.hasNext()}">
+    <a th:if="${archives.hasPrevious()}" th:href="@{${archives.prevUrl}}">Previous</a>
+    <span th:text="|${archives.page} / ${archives.totalPages}|"></span>
+    <a th:if="${archives.hasNext()}" th:href="@{${archives.nextUrl}}">Next</a>
+  </nav>
+  <nav class="post-side-actions" aria-label="页面快捷操作">
+    <button
+      class="post-side-action post-back-to-top"
+      type="button"
+      data-back-to-top
+      aria-label="回到顶部"
+      title="回到顶部"
+      hidden
+    >
+      <iconify-icon icon="icon-park-outline:to-top" aria-hidden="true"></iconify-icon>
+    </button>
+    <button
+      class="post-side-action post-scroll-bottom"
+      type="button"
+      data-scroll-bottom
+      aria-label="直达底部"
+      title="直达底部"
+    >
+      <iconify-icon icon="icon-park-outline:to-bottom" aria-hidden="true"></iconify-icon>
+    </button>
+  </nav>
+</include>

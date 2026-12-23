@@ -1,0 +1,217 @@
+<include
+  src="layout.html"
+  activeHome=""
+  activePosts=""
+  activeProjects=""
+  activePackages=""
+  shellClass="love-shell"
+  sidebarClass="is-hidden"
+  contentClass="love-content-column"
+>
+  <template name="head">
+    <title th:text="|${love.person_one_name ?: '我们'} 和 ${love.person_two_name ?: '彼此'} - ${site.title}|">情侣主页</title>
+  </template>
+
+  <section
+    class="love-page"
+    th:with="love=${theme.config.sidebar.love}"
+    th:style="|--love-wallpaper-image: url('${theme.config.styles.background_image ?: ''}')|"
+  >
+    <section class="love-hero" aria-label="情侣头像">
+      <div class="love-hero-inner">
+        <div class="love-people-card">
+          <div class="love-person">
+            <img
+              class="love-avatar"
+              th:src="${not #strings.isEmpty(love.person_one_qq) ? 'https://q1.qlogo.cn/g?b=qq&nk=' + love.person_one_qq + '&s=640' : (love.person_one_avatar ?: (site.logo ?: 'https://github.com/dengchuanfu.png?size=160'))}"
+              th:alt="${(love.person_one_name ?: '第一位') + ' 的头像'}"
+            />
+            <span th:text="${love.person_one_name ?: '第一位'}">我们</span>
+          </div>
+          <span class="love-page-heart" aria-label="相爱">
+            <iconify-icon icon="octicon:heart-fill-16" aria-hidden="true"></iconify-icon>
+          </span>
+          <div class="love-person">
+            <img
+              class="love-avatar"
+              th:src="${not #strings.isEmpty(love.person_two_qq) ? 'https://q1.qlogo.cn/g?b=qq&nk=' + love.person_two_qq + '&s=640' : (love.person_two_avatar ?: (site.logo ?: 'https://github.com/dengchuanfu.png?size=160'))}"
+              th:alt="${(love.person_two_name ?: '第二位') + ' 的头像'}"
+            />
+            <span th:text="${love.person_two_name ?: '第二位'}">彼此</span>
+          </div>
+        </div>
+      </div>
+      <svg class="love-waves" viewBox="0 24 150 28" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <path
+            id="love-gentle-wave"
+            d="M-160 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18v44h-352z"
+          />
+        </defs>
+        <g class="love-wave-parallax">
+          <use href="#love-gentle-wave" x="48" y="0" fill="rgb(255 255 255 / 70%)" />
+          <use href="#love-gentle-wave" x="48" y="3" fill="rgb(255 255 255 / 50%)" />
+          <use href="#love-gentle-wave" x="48" y="5" fill="rgb(255 255 255 / 30%)" />
+          <use href="#love-gentle-wave" x="48" y="7" fill="var(--canvas)" />
+        </g>
+      </svg>
+    </section>
+
+    <section
+      class="love-timer-panel"
+      id="love-timer"
+      th:attr="data-start=${love.start_date}"
+      aria-live="polite"
+    >
+      <span class="love-timer-caption">这是我们一起走过的</span>
+      <div class="love-timer">
+        <span><b data-unit="days">0</b><small>天</small></span>
+        <span><b data-unit="hours">0</b><small>时</small></span>
+        <span><b data-unit="minutes">0</b><small>分</small></span>
+        <span><b data-unit="seconds">0</b><small>秒</small></span>
+      </div>
+      <p class="love-page-message">愿每一个平常的日子，都有彼此相伴。</p>
+    </section>
+
+    <section class="love-todo" data-love-todo th:if="${not #lists.isEmpty(loveTodos)}">
+      <div class="love-todo-inner">
+        <header class="love-todo-head">
+          <div>
+            <h2>一起想做的事</h2>
+            <p class="love-todo-sub">做完一件就勾一件，进度只保存在这台设备的浏览器里。</p>
+          </div>
+          <p class="love-todo-progress">
+            <b data-love-todo-done>0</b>
+            <span>/ <span data-love-todo-total th:text="${#lists.size(loveTodos)}">100</span></span>
+          </p>
+        </header>
+        <div
+          class="love-todo-bar"
+          role="progressbar"
+          aria-label="清单完成进度"
+          aria-valuemin="0"
+          th:attr="aria-valuemax=${#lists.size(loveTodos)}"
+          aria-valuenow="0"
+          data-love-todo-bar
+        >
+          <span class="love-todo-fill" data-love-todo-fill></span>
+        </div>
+        <ul class="love-todo-list">
+          <li th:each="item : ${loveTodos}">
+            <label class="love-todo-item">
+              <input type="checkbox" th:value="${item.id}" data-love-todo-item />
+              <span class="love-todo-box" aria-hidden="true">
+                <iconify-icon icon="octicon:check-16"></iconify-icon>
+              </span>
+              <span class="love-todo-text" th:text="${item.text}">一起看一次日出</span>
+            </label>
+          </li>
+        </ul>
+        <div class="love-todo-foot">
+          <p class="love-todo-hint" data-love-todo-hint>从第一件开始吧。</p>
+          <button type="button" class="love-todo-reset" data-love-todo-reset>全部重置</button>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <script>
+    (function () {
+      var timer = document.getElementById("love-timer");
+      if (!timer || !timer.dataset.start) return;
+      var raw = String(timer.dataset.start).trim().replace("：", ":");
+      var parts = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+      var start = parts
+        ? new Date(
+            Number(parts[1]),
+            Number(parts[2]) - 1,
+            Number(parts[3]),
+            Number(parts[4] || 0),
+            Number(parts[5] || 0),
+            Number(parts[6] || 0)
+          )
+        : new Date(raw);
+      if (Number.isNaN(start.getTime())) return;
+      function update() {
+        var diff = Math.max(0, Date.now() - start.getTime());
+        var values = {
+          days: Math.floor(diff / 86400000),
+          hours: Math.floor(diff / 3600000) % 24,
+          minutes: Math.floor(diff / 60000) % 60,
+          seconds: Math.floor(diff / 1000) % 60,
+        };
+        Object.keys(values).forEach(function (unit) {
+          var node = timer.querySelector('[data-unit="' + unit + '"]');
+          if (node) node.textContent = String(values[unit]);
+        });
+      }
+      update();
+      window.setInterval(update, 1000);
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var root = document.querySelector("[data-love-todo]");
+      if (!root) return;
+      var key = "love-todo-completed-v1";
+      var items = Array.prototype.slice.call(root.querySelectorAll("[data-love-todo-item]"));
+      var done = root.querySelector("[data-love-todo-done]");
+      var fill = root.querySelector("[data-love-todo-fill]");
+      var bar = root.querySelector("[data-love-todo-bar]");
+      var hint = root.querySelector("[data-love-todo-hint]");
+      var reset = root.querySelector("[data-love-todo-reset]");
+      var set = {};
+
+      try {
+        (JSON.parse(localStorage.getItem(key) || "[]") || []).forEach(function (id) {
+          set[String(id)] = true;
+        });
+      } catch (error) {
+        set = {};
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(key, JSON.stringify(Object.keys(set).filter(function (id) { return set[id]; })));
+        } catch (error) {}
+      }
+
+      function render() {
+        var count = 0;
+        items.forEach(function (input) {
+          var on = Boolean(set[input.value]);
+          input.checked = on;
+          if (on) count += 1;
+          var label = input.parentNode;
+          if (label && label.classList) label.classList.toggle("is-done", on);
+        });
+        if (done) done.textContent = String(count);
+        var pct = items.length ? (count / items.length) * 100 : 0;
+        if (fill) fill.style.width = pct.toFixed(2) + "%";
+        if (bar) bar.setAttribute("aria-valuenow", String(count));
+        root.classList.toggle("is-all-done", items.length > 0 && count === items.length);
+        if (hint) hint.textContent = count === 0 ? "从第一件开始吧。" : count === items.length ? "100 件事都做完了，厉害。" : "已经做完 " + count + " 件，还有 " + (items.length - count) + " 件在路上。";
+      }
+
+      items.forEach(function (input) {
+        input.addEventListener("change", function () {
+          if (input.checked) set[input.value] = true;
+          else delete set[input.value];
+          save();
+          render();
+        });
+      });
+
+      if (reset) {
+        reset.addEventListener("click", function () {
+          set = {};
+          save();
+          render();
+        });
+      }
+
+      render();
+    })();
+  </script>
+</include>

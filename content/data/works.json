@@ -1,0 +1,81 @@
+[
+  {
+    "name": "愉阅阅读",
+    "url": "yuyue.432600.xyz",
+    "logo": "",
+    "icon": "octicon:book-16",
+    "description": "自己攒的阅读网页，书源管理、书架进度、夜间模式和手机端一套全有，日常看书基本都在上面。",
+    "tags": [
+      "阅读",
+      "书源",
+      "多端适配"
+    ],
+    "status": "持续迭代",
+    "date": "2026-11-20"
+  },
+  {
+    "name": "工具合集导航站",
+    "url": "tools.432600.xyz",
+    "logo": "",
+    "icon": "octicon:apps-16",
+    "description": "把常用的小工具收在一页里，静态页面，换主题只用改一个配置文件。",
+    "tags": [
+      "导航站",
+      "多主题"
+    ],
+    "status": "已上线",
+    "date": "2026-10-08"
+  },
+  {
+    "name": "工资明细管理",
+    "url": "",
+    "logo": "",
+    "icon": "octicon:graph-16",
+    "description": "按月录入工资各项明细，自动算出实发、扣税和年终汇总，支持导出 Excel，手机上也能看。",
+    "tags": [
+      "表格",
+      "Excel 导出"
+    ],
+    "status": "自用",
+    "date": "2026-09-16"
+  },
+  {
+    "name": "密码保险柜",
+    "url": "pass.432600.xyz",
+    "logo": "",
+    "icon": "octicon:shield-lock-16",
+    "description": "本地加密保存各类账号密码，带主密码解锁和一键复制，数据不出浏览器。",
+    "tags": [
+      "加密",
+      "本地存储"
+    ],
+    "status": "自用",
+    "date": "2026-08-30"
+  },
+  {
+    "name": "图片上传管理",
+    "url": "432600.xyz/img",
+    "logo": "",
+    "icon": "octicon:image-16",
+    "description": "带权限控制的图床上传面板，分账号管理文件，支持批量上传和链接复制。",
+    "tags": [
+      "图床",
+      "权限控制"
+    ],
+    "status": "已上线",
+    "date": "2026-07-22"
+  },
+  {
+    "name": "Static Studio",
+    "url": "",
+    "logo": "",
+    "icon": "octicon:desktop-download-16",
+    "description": "给这个静态博客写的桌面客户端，管文章、瞬间、图库，还能改站点配置和一键构建部署。",
+    "tags": [
+      "Electron",
+      "客户端"
+    ],
+    "status": "自用",
+    "date": "2026-12-13"
+  }
+]

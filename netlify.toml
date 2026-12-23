@@ -1,0 +1,38 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# 带 hash 的公共 chunk 可以长期缓存
+[[headers]]
+  for = "/assets/chunks/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/assets/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# 旧链接兼容：Halo 默认的文章地址是 /archives/<name>
+[[redirects]]
+  from = "/archives/:name"
+  to = "/posts/:name/"
+  status = 301
+
+[[redirects]]
+  from = "/archives/:name/"
+  to = "/posts/:name/"
+  status = 301

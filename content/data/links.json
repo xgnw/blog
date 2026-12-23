@@ -1,0 +1,25 @@
+[
+  {
+    "name": "朋友们",
+    "links": [
+      {
+        "name": "Halo个人博客主题",
+        "url": "https://github.com/dengchuanfu/halo-theme-github",
+        "logo": "",
+        "description": "GitHub 风格的 Halo 2 个人博客主题"
+      },
+      {
+        "name": "GitHub",
+        "url": "https://github.com",
+        "logo": "",
+        "description": "代码托管"
+      },
+      {
+        "name": "Iconify",
+        "url": "https://icon-sets.iconify.design/",
+        "logo": "",
+        "description": "主题里所有图标都来自这里"
+      }
+    ]
+  }
+]

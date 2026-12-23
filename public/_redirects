@@ -1,0 +1,2 @@
+# 旧链接兼容（Cloudflare Pages / Netlify 通用）
+/archives/:name /posts/:name/ 301

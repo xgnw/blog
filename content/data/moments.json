@@ -1,0 +1,63 @@
+[
+  {
+    "date": "2026-12-21 22:07:39",
+    "content": "普通人：普天之下，通天之人。",
+    "tags": [],
+    "media": [],
+    "id": "2026-12-21-e7e1"
+  },
+  {
+    "date": "2026-12-18 20:13:46",
+    "content": "看人之短，天下无一人可交，看人之长，天下皆是吾师。",
+    "tags": [
+      "语录"
+    ],
+    "media": [],
+    "id": "2026-12-18-mvgx"
+  },
+  {
+    "id": "static-site-first",
+    "date": "2026-12-11T21:30:00+08:00",
+    "content": "把主题搬到纯静态托管之后，最大的感受是「构建一次，到处都能跑」。\n\n顺手把评论也接上了，用的是 Cloudflare 的 D1。",
+    "tags": [
+      "静态站点",
+      "折腾"
+    ],
+    "media": [
+      {
+        "type": "PHOTO",
+        "url": "https://picsum.photos/seed/moment-1/1200/800"
+      }
+    ],
+    "upvote": 12,
+    "comment": 3
+  },
+  {
+    "id": "night-debug",
+    "date": "2026-11-29T02:10:00+08:00",
+    "content": "凌晨的机房只有风扇声。502 修好那一刻，感觉比睡觉还舒服。",
+    "tags": [
+      "运维",
+      "深夜"
+    ],
+    "media": [],
+    "upvote": 8,
+    "comment": 2
+  },
+  {
+    "id": "new-keyboard",
+    "date": "2026-10-02T18:00:00+08:00",
+    "content": "换了一把 87 键，敲起来安静很多，适合深夜写脚本。",
+    "tags": [
+      "日常"
+    ],
+    "media": [
+      {
+        "type": "PHOTO",
+        "url": "https://picsum.photos/seed/moment-2/1200/800"
+      }
+    ],
+    "upvote": 21,
+    "comment": 5
+  }
+]

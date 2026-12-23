@@ -1,0 +1,658 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <slot name="head">
+      <title th:text="${site.title}">Site Title</title>
+    </slot>
+    <script type="module" src="./js/main.ts"></script>
+  </head>
+  <body
+    th:style="|--configured-page-bg: ${theme.config.styles.background_color ?: '#ffffff'}; --configured-accent: ${theme.config.styles.accent_color ?: '#0969da'};|"
+    th:styleappend="${not #strings.isEmpty(theme.config.styles.background_image) ? '--configured-background-image: url(' + theme.config.styles.background_image + ')' : ''}"
+    th:classappend="${theme.config.announcement.prayer_mode == true ? 'is-prayer-mode' : ''}"
+  >
+    <header class="github-header">
+      <div class="header-inner">
+        <a class="octo-mark" th:href="@{/}" aria-label="Home">
+          <img
+            th:src="${site.logo ?: 'https://github.com/dengchuanfu.png?size=80'}"
+            th:alt="${site.title}"
+          />
+        </a>
+        <a class="site-title" th:href="@{/}" th:text="${site.title}">monster</a>
+        <nav
+          id="primary-menu"
+          class="profile-tabs"
+          th:with="siteStats=${siteStatsFinder.getStats()}, menu=${menuFinder.getPrimary()}"
+        >
+          <th:block th:if="${menu != null and not #lists.isEmpty(menu.menuItems)}">
+            <a
+              th:each="item : ${menu.menuItems}"
+              th:with="
+                menuHref=${item.status.href ?: ''},
+                isHomeMenu=${menuHref == '/' or menuHref == ''},
+                isPostsMenu=${menuHref == '/archives' or menuHref == 'archives' or #strings.startsWith(menuHref, '/archives')},
+                isDefaultCategoryMenu=${menuHref == '/categories/default' or menuHref == 'categories/default'},
+                isCategoryMenu=${menuHref == '/categories' or menuHref == 'categories' or #strings.startsWith(menuHref, '/categories')},
+                isTagsMenu=${menuHref == '/tags' or menuHref == 'tags' or #strings.startsWith(menuHref, '/tags')},
+                isAboutMenu=${menuHref == '/about' or menuHref == 'about'},
+                isLinksMenu=${menuHref == '/links' or menuHref == 'links' or #strings.startsWith(menuHref, '/links')},
+                isPhotosMenu=${menuHref == '/photos' or menuHref == 'photos' or #strings.startsWith(menuHref, '/photos')},
+                isWorksMenu=${menuHref == '/works' or menuHref == 'works' or #strings.startsWith(menuHref, '/works')},
+                isMomentsMenu=${menuHref == '/moments' or menuHref == 'moments' or #strings.startsWith(menuHref, '/moments')},
+                isMessageMenu=${menuHref == '/message' or menuHref == 'message' or #strings.startsWith(menuHref, '/message')},
+                isSponsorMenu=${menuHref == '/sponsor' or menuHref == 'sponsor' or #strings.startsWith(menuHref, '/sponsor/')},
+                isLoveMenu=${menuHref == '/love' or menuHref == 'love' or #strings.startsWith(menuHref, '/love/')},
+                isCustomPageMenu=${singlePage != null and singlePage.status?.permalink != null and (singlePage.status.permalink == menuHref or #strings.endsWith(singlePage.status.permalink, menuHref))},
+                isBusinessMenu=${menuHref == '/services' or menuHref == 'services' or menuHref == '/Services' or menuHref == 'Services' or menuHref == '/Business' or menuHref == 'Business' or menuHref == '/business' or menuHref == 'business' or #strings.startsWith(menuHref, '/services/') or #strings.startsWith(menuHref, '/Services/') or #strings.startsWith(menuHref, '/Business/') or #strings.startsWith(menuHref, '/business/')},
+                customMenuIcon=${theme.config.icons.custom_menu_icons != null ? theme.config.icons.custom_menu_icons.^[
+                  #this.path == menuHref or ('/' + #this.path) == menuHref or #this.path == ('/' + menuHref)
+                ] : null}
+              "
+              th:href="@{${item.status.href}}"
+              th:target="${item.spec.target?.value}"
+              th:attr="data-menu-href=${item.status.href}"
+              th:classappend="${(
+                (isHomeMenu and '{{activeHome}}' == 'is-active') or
+                (isPostsMenu and '{{activePosts}}' == 'is-active') or
+                (isCategoryMenu and '{{activeProjects}}' == 'is-active') or
+                (isTagsMenu and '{{activePackages}}' == 'is-active') or
+                (isWorksMenu and '{{activeWorks}}' == 'is-active') or
+                (isSponsorMenu and singlePage != null and (singlePage.spec?.template == 'sponsor.html' or singlePage.spec?.slug == 'sponsor')) or
+                (isBusinessMenu and singlePage != null and (singlePage.spec?.template == 'business.html' or singlePage.spec?.slug == 'services' or singlePage.spec?.slug == 'Services' or singlePage.spec?.slug == 'business' or singlePage.spec?.slug == 'Business')) or
+                (isCustomPageMenu and (singlePage.spec?.template == 'sponsor.html' or singlePage.spec?.template == 'business.html'))
+              ) ? 'is-active' : ''}"
+            >
+              <iconify-icon
+                class="tab-icon"
+                th:attr="icon=${
+                  isWorksMenu
+                    ? (theme.config.icons.works ?: 'octicon:apps-16')
+                    : (isHomeMenu
+                    ? (theme.config.icons.home ?: 'octicon:home-16')
+                    : (isPostsMenu
+                      ? (theme.config.icons.posts ?: 'octicon:repo-16')
+                      : (isDefaultCategoryMenu
+                        ? (theme.config.icons.default_category ?: 'octicon:bookmark-16')
+                        : (isCategoryMenu
+                          ? (theme.config.icons.category ?: 'octicon:file-directory-16')
+                          : (isTagsMenu
+                            ? (theme.config.icons.tags ?: 'octicon:tag-16')
+                            : (isAboutMenu
+                              ? (theme.config.icons.about ?: 'octicon:person-16')
+                              : (isLinksMenu
+                                ? (theme.config.icons.links ?: 'ri:links-line')
+                                : (isPhotosMenu
+                                  ? (theme.config.icons.photos ?: 'lineicons:photos')
+                                  : (isMomentsMenu
+                                    ? (theme.config.icons.moments ?: 'mingcute:moment-line')
+                                    : (isMessageMenu
+                                      ? (theme.config.icons.message ?: 'tabler:message')
+                                      : (isSponsorMenu
+                                        ? (theme.config.icons.sponsor ?: 'iconoven:sponsor-tag')
+                                        : (isLoveMenu
+                                          ? (theme.config.icons.love ?: 'octicon:heart-16')
+                                          : (isBusinessMenu
+                                          ? (theme.config.icons.business ?: 'octicon:briefcase-16')
+                                          : (customMenuIcon != null and customMenuIcon.icon != null and customMenuIcon.icon != ''
+                                            ? customMenuIcon.icon
+                                            : (theme.config.icons.fallback ?: theme.config.icons.other ?: theme.config.icons.stars ?: 'octicon:star-16')
+                                          )
+                                        )
+                                        )
+                                      )
+                                    )
+                                  )
+                                )
+                              )
+                            )
+                          )
+                        )
+                      )
+                    )
+                  )
+                }"
+              ></iconify-icon>
+              <span th:text="${item.status.displayName}">菜单</span>
+              <span class="counter" th:if="${isPostsMenu}" th:text="${siteStats.post ?: 0}">0</span>
+            </a>
+          </th:block>
+
+          <th:block th:if="${menu == null or #lists.isEmpty(menu.menuItems)}">
+            <a class="{{activeHome}}" th:href="@{/}">
+              <iconify-icon
+                class="tab-icon"
+                th:attr="icon=${theme.config.icons.home ?: 'octicon:home-16'}"
+              ></iconify-icon>
+              <span>首页</span>
+            </a>
+            <a class="{{activePosts}}" th:href="@{/archives}">
+              <iconify-icon
+                class="tab-icon"
+                th:attr="icon=${theme.config.icons.posts ?: 'octicon:repo-16'}"
+              ></iconify-icon>
+              <span>文章</span>
+              <span class="counter" th:text="${siteStats.post ?: 0}">0</span>
+            </a>
+            <a class="{{activeProjects}}" th:href="@{/categories/default}">
+              <iconify-icon
+                class="tab-icon"
+                th:attr="icon=${theme.config.icons.default_category ?: 'octicon:bookmark-16'}"
+              ></iconify-icon>
+              <span>默认分类</span>
+            </a>
+            <a class="{{activeHome}}" th:href="@{/about}">
+              <iconify-icon
+                class="tab-icon"
+                th:attr="icon=${theme.config.icons.about ?: 'octicon:person-16'}"
+              ></iconify-icon>
+              <span>关于</span>
+            </a>
+            <a th:href="@{/services}">
+              <iconify-icon
+                class="tab-icon"
+                th:attr="icon=${theme.config.icons.business ?: 'octicon:briefcase-16'}"
+              ></iconify-icon>
+              <span>服务</span>
+            </a>
+          </th:block>
+        </nav>
+        <div class="header-tools">
+          <button class="search-box" type="button" data-search-trigger aria-label="搜索">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M10.68 11.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06ZM11.5 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"
+              />
+            </svg>
+          </button>
+          <div
+            class="weather-widget"
+            data-weather-widget
+            th:if="${theme.config.styles.weather_enabled == true}"
+            th:attr="data-weather-location=${theme.config.styles.weather_location ?: '深圳'}, data-weather-latitude=${theme.config.styles.weather_latitude ?: '22.5431'}, data-weather-longitude=${theme.config.styles.weather_longitude ?: '114.0579'}, data-weather-auto-location=${theme.config.styles.weather_auto_location != false}"
+            aria-label="正在获取天气"
+          >
+            <iconify-icon
+              data-weather-icon
+              icon="solar:cloud-linear"
+              aria-hidden="true"
+            ></iconify-icon>
+            <span data-weather-location-label>深圳</span>
+            <strong data-weather-temperature>--°</strong>
+          </div>
+          <time
+            class="header-clock"
+            data-header-clock
+            th:if="${theme.config.styles.header_clock_enabled == true}"
+            aria-label="当前时间"
+          >
+            8月15日 周五 10:30
+          </time>
+          <section
+            class="music-player"
+            data-music-player
+            th:if="${theme.config.styles.music_player_enabled == true and not #strings.isEmpty(theme.config.styles.music_playlist_id)}"
+            th:classappend="${theme.config.styles.music_player_position == 'top-right' ? 'music-player--header' : ''}"
+            th:attr="data-music-source=${theme.config.styles.music_source ?: 'netease'}, data-music-playlist-id=${theme.config.styles.music_playlist_id}, data-music-playback-mode=${theme.config.styles.music_playback_mode ?: 'sequence'}, data-music-api=${theme.config.styles.music_api ?: 'https://api.i-meto.com/meting/api?server=netease&type=playlist&id={id}'}"
+            aria-label="音乐播放器"
+          >
+            <div class="music-player-cover" aria-hidden="true">
+              <img data-music-cover alt="" hidden />
+              <iconify-icon data-music-cover-placeholder icon="octicon:unmute-16"></iconify-icon>
+            </div>
+            <div class="music-player-info" aria-live="polite">
+              <strong data-music-title>正在加载音乐</strong>
+              <span data-music-artist>请稍候</span>
+              <span class="music-player-lyrics" data-music-lyrics aria-hidden="true"
+                >正在加载歌词</span
+              >
+            </div>
+            <div class="music-player-controls" aria-label="播放控制">
+              <button type="button" data-music-previous aria-label="上一首" title="上一首" disabled>
+                <iconify-icon icon="lucide:skip-back" aria-hidden="true"></iconify-icon>
+              </button>
+              <button type="button" data-music-toggle aria-label="播放" title="播放" disabled>
+                <iconify-icon icon="octicon:play-16" aria-hidden="true"></iconify-icon>
+              </button>
+              <button type="button" data-music-next aria-label="下一首" title="下一首" disabled>
+                <iconify-icon icon="lucide:skip-forward" aria-hidden="true"></iconify-icon>
+              </button>
+              <button
+                type="button"
+                data-music-playback-mode
+                aria-label="顺序播放"
+                aria-pressed="false"
+                title="顺序播放"
+                disabled
+              >
+                <iconify-icon icon="lucide:list-ordered" aria-hidden="true"></iconify-icon>
+              </button>
+            </div>
+            <input
+              class="music-player-progress"
+              type="range"
+              min="0"
+              max="100"
+              value="0"
+              aria-label="播放进度"
+              data-music-progress
+              disabled
+            />
+            <audio data-music-audio preload="metadata"></audio>
+          </section>
+          <div class="header-actions">
+            <button
+              class="icon-button theme-toggle"
+              type="button"
+              aria-label="切换到黑夜模式"
+              aria-pressed="false"
+              title="切换到黑夜模式"
+              data-theme-toggle
+            >
+              <iconify-icon icon="solar:sun-linear" aria-hidden="true"></iconify-icon>
+            </button>
+          </div>
+          <button
+            class="menu-toggle"
+            type="button"
+            data-menu-toggle
+            aria-expanded="false"
+            aria-controls="primary-menu"
+            aria-label="打开导航菜单"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M1.75 3.5h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Zm0 4.5h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Zm0 4.5h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Z"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="menu-scrim" data-menu-close aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <div class="search-overlay" data-search-overlay hidden>
+      <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search">
+        <form class="search-dialog-form" data-search-form>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M10.68 11.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06ZM11.5 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"
+            />
+          </svg>
+          <input
+            data-search-input
+            type="search"
+            name="keyword"
+            autocomplete="off"
+            placeholder="搜索文章..."
+            aria-label="搜索文章"
+          />
+          <button type="button" data-search-close aria-label="Close search">Esc</button>
+        </form>
+        <div class="search-status" data-search-status>输入关键词搜索</div>
+        <div class="search-results" data-search-results></div>
+      </div>
+    </div>
+
+    <aside
+      class="site-announcement"
+      role="status"
+      th:if="${theme.config.announcement.enabled != false and not #strings.isEmpty(theme.config.announcement.content)}"
+    >
+      <div class="site-announcement-inner">
+        <iconify-icon icon="octicon:megaphone-16" aria-hidden="true"></iconify-icon>
+        <p th:text="${theme.config.announcement.content}">公告内容</p>
+      </div>
+    </aside>
+
+    <div data-menu-icon-rules hidden th:if="${theme.config.icons.custom_menu_icons != null}">
+      <span
+        th:each="menuIcon : ${theme.config.icons.custom_menu_icons}"
+        th:attr="data-menu-path=${menuIcon.path}, data-menu-icon=${menuIcon.icon}"
+      ></span>
+    </div>
+
+    <main
+      class="site-main github-shell {{shellClass}}"
+      th:classappend="${singlePage != null and (singlePage.spec.template == 'sponsor.html' or singlePage.spec.slug == 'sponsor' or singlePage.spec.slug == 'services' or singlePage.spec.slug == 'Services' or singlePage.spec.slug == 'business' or singlePage.spec.slug == 'Business') ? 'github-shell-full' : ''}"
+    >
+      <aside
+        class="profile-sidebar {{sidebarClass}}"
+        th:classappend="${singlePage != null and (singlePage.spec.template == 'sponsor.html' or singlePage.spec.slug == 'sponsor' or singlePage.spec.slug == 'services' or singlePage.spec.slug == 'Services' or singlePage.spec.slug == 'business' or singlePage.spec.slug == 'Business') ? 'is-hidden' : ''}"
+      >
+        <div class="profile-card">
+          <img
+            class="profile-avatar"
+            th:src="${site.logo ?: 'https://avatars.githubusercontent.com/u/9919?s=240&v=4'}"
+            th:alt="${theme.config.basic.name ?: site.title}"
+          />
+          <div
+            class="profile-status"
+            tabindex="0"
+            th:with="
+              statusEmoji=${theme.config.basic.status ?: '☺'},
+              statusText=${statusEmoji == '😊' ? '开心' : statusEmoji == '🤔' ? '思考' : statusEmoji == '💻' ? '写代码' : statusEmoji == '🚀' ? '发布' : statusEmoji == '☕' ? '喝咖啡' : statusEmoji == '📚' ? '学习' : statusEmoji == '🎧' ? '听歌' : statusEmoji == '🌙' ? '夜间模式' : statusEmoji == '🔥' ? '忙碌' : statusEmoji == '✨' ? '灵感' : '状态 Emoji'}
+            "
+            th:attr="data-status-text=${statusText}, aria-label=${statusText}"
+          >
+            <span th:text="${statusEmoji}">😊</span>
+          </div>
+          <h1 class="profile-name" th:text="${theme.config.basic.name ?: site.title}">GitHub</h1>
+          <p class="profile-username" th:text="${theme.config.basic.description ?: 'halo-user'}">
+            halo-user
+          </p>
+          <ul class="profile-meta">
+            <th:block th:if="${not #lists.isEmpty(theme.config.basic.profile_meta)}">
+              <li th:each="item : ${theme.config.basic.profile_meta}" th:if="${item.text}">
+                <iconify-icon
+                  class="meta-icon"
+                  th:attr="icon=${item.icon ?: 'octicon:info-16'}"
+                ></iconify-icon>
+                <a
+                  th:if="${not #strings.isEmpty(item.url)}"
+                  th:href="${item.url}"
+                  th:attr="target=${#strings.startsWith(item.url, 'http') ? '_blank' : null}, rel=${#strings.startsWith(item.url, 'http') ? 'noreferrer' : null}"
+                  th:text="${item.text}"
+                ></a>
+                <span th:if="${#strings.isEmpty(item.url)}" th:text="${item.text}"></span>
+              </li>
+            </th:block>
+            <th:block th:if="${#lists.isEmpty(theme.config.basic.profile_meta)}">
+              <li th:if="${theme.config.basic.company}">
+                <iconify-icon class="meta-icon" icon="octicon:organization-16"></iconify-icon>
+                <span th:text="${theme.config.basic.company}">Company</span>
+              </li>
+              <li th:if="${theme.config.basic.location}">
+                <iconify-icon class="meta-icon" icon="octicon:location-16"></iconify-icon>
+                <span th:text="${theme.config.basic.location}">Location</span>
+              </li>
+              <li th:if="${theme.config.basic.email}">
+                <iconify-icon class="meta-icon" icon="octicon:mail-16"></iconify-icon>
+                <a
+                  th:href="|mailto:${theme.config.basic.email}|"
+                  th:text="${theme.config.basic.email}"
+                ></a>
+              </li>
+            </th:block>
+            <li
+              class="profile-stats-row"
+              th:if="${theme.config.basic.show_stats}"
+              th:with="siteStats=${siteStatsFinder.getStats()}"
+            >
+              <a th:href="@{/archives}">
+                <span class="profile-stat-count" th:text="${siteStats.post ?: 0}">0</span>
+                <span>文章</span>
+              </a>
+              <span class="profile-stat-separator">·</span>
+              <span>
+                <span class="profile-stat-count" data-comment-total th:text="${siteStats.comment ?: 0}">0</span>
+                <span>评论</span>
+              </span>
+              <span class="profile-stat-separator">·</span>
+              <span>
+                <span class="profile-stat-count" data-visit-total th:text="${siteStats.visit ?: 0}">0</span>
+                <span>访问</span>
+              </span>
+            </li>
+          </ul>
+          <input
+            class="sidebar-more-toggle"
+            id="sidebar-more-toggle"
+            type="checkbox"
+            hidden
+          />
+          <label class="sidebar-more-label" for="sidebar-more-toggle">
+            <span>更多信息</span>
+            <iconify-icon icon="octicon:chevron-down-16" aria-hidden="true"></iconify-icon>
+          </label>
+          <div class="sidebar-more">
+          <section
+            class="sidebar-wechat"
+            th:if="${theme.config.sidebar.wechat_official_account_enabled == true and not #strings.isEmpty(theme.config.sidebar.wechat_official_account_qrcode)}"
+          >
+            <img
+              th:src="${theme.config.sidebar.wechat_official_account_qrcode}"
+              alt="公众号二维码"
+            />
+          </section>
+          <section
+            class="sidebar-love"
+            th:if="${theme.config.sidebar.love != null and theme.config.sidebar.love.enabled == true and not #strings.isEmpty(theme.config.sidebar.love.start_date)}"
+            th:with="love=${theme.config.sidebar.love}"
+            th:attr="data-love-start=${love.start_date}"
+            data-love-counter
+          >
+            <div class="sidebar-love-heading">
+              <iconify-icon icon="octicon:heart-16" aria-hidden="true"></iconify-icon>
+              <strong>恩爱计时</strong>
+            </div>
+            <div class="love-people">
+              <figure
+                class="love-person"
+                th:with="avatar=${not #strings.isEmpty(love.person_one_qq) ? 'https://q1.qlogo.cn/g?b=qq&nk=' + love.person_one_qq + '&s=640' : (love.person_one_avatar ?: (site.logo ?: 'https://github.com/dengchuanfu.png?size=160'))}"
+              >
+                <img
+                  class="love-person-avatar"
+                  th:src="${avatar}"
+                  th:alt="${love.person_one_name ?: '第一位'}"
+                />
+                <figcaption th:text="${love.person_one_name ?: '第一位'}">第一位</figcaption>
+              </figure>
+              <span class="love-heart" aria-label="相爱">
+                <iconify-icon icon="octicon:heart-fill-16" aria-hidden="true"></iconify-icon>
+              </span>
+              <figure
+                class="love-person"
+                th:with="avatar=${not #strings.isEmpty(love.person_two_qq) ? 'https://q1.qlogo.cn/g?b=qq&nk=' + love.person_two_qq + '&s=640' : (love.person_two_avatar ?: (site.logo ?: 'https://github.com/dengchuanfu.png?size=160'))}"
+              >
+                <img
+                  class="love-person-avatar"
+                  th:src="${avatar}"
+                  th:alt="${love.person_two_name ?: '第二位'}"
+                />
+                <figcaption th:text="${love.person_two_name ?: '第二位'}">第二位</figcaption>
+              </figure>
+            </div>
+            <p class="love-duration-label">我们已经在一起</p>
+            <time class="love-duration" data-love-elapsed aria-live="polite">正在计算...</time>
+          </section>
+          <section
+            class="sidebar-tags"
+            th:if="${theme.config.sidebar.show_site_tags == true}"
+            th:attr="data-tag-animation=${theme.config.sidebar.tag_animation ?: 'globe'},data-tag-limit=${theme.config.sidebar.site_tag_limit ?: 40}"
+            data-sidebar-tags
+          >
+            <div class="sidebar-tags-heading">
+              <iconify-icon icon="octicon:tag-16" aria-hidden="true"></iconify-icon>
+              <strong>站点标签</strong>
+            </div>
+            <div class="sidebar-tag-sphere" aria-label="动态站点标签">
+              <div class="sidebar-tag-cloud" data-sidebar-tag-cloud></div>
+            </div>
+            <p class="sidebar-tags-empty" data-sidebar-tags-empty>暂无标签</p>
+          </section>
+          <section
+            class="sidebar-categories"
+            th:if="${theme.config.sidebar.show_site_categories == true}"
+            th:attr="data-category-limit=${theme.config.sidebar.site_category_limit ?: 20}"
+            data-sidebar-categories
+          >
+            <div class="sidebar-tags-heading sidebar-categories-heading">
+              <iconify-icon icon="octicon:tag-16" aria-hidden="true"></iconify-icon>
+              <strong>站点分类</strong>
+            </div>
+            <ul class="sidebar-category-list" data-sidebar-category-list></ul>
+            <p class="sidebar-tags-empty" data-sidebar-categories-empty>暂无分类</p>
+          </section>
+          </div>
+        </div>
+      </aside>
+      <div
+        class="content-column {{contentClass}}"
+        th:classappend="${singlePage != null and (singlePage.spec.template == 'sponsor.html' or singlePage.spec.slug == 'sponsor' or singlePage.spec.slug == 'services' or singlePage.spec.slug == 'Services' or singlePage.spec.slug == 'business' or singlePage.spec.slug == 'Business') ? 'content-column-full' : ''}"
+      >
+        <slot />
+      </div>
+    </main>
+
+    <button
+      class="back-to-top"
+      type="button"
+      aria-label="返回顶部"
+      title="返回顶部"
+      hidden
+      data-back-to-top
+      th:if="${moment != null or moments != null or linksTitle != null or singlePage != null or '{{showBackToTop}}' == 'true'}"
+    >
+      <span class="back-to-top-icon" aria-hidden="true">
+        <iconify-icon icon="icon-park-outline:to-top"></iconify-icon>
+      </span>
+    </button>
+    <a
+      class="back-to-top page-anchor-action"
+      th:if="${singlePage != null and singlePage.spec.template == 'message.html' and haloCommentEnabled and singlePage.spec.allowComment}"
+      href="#message-comments"
+      aria-label="前往评论"
+      title="前往评论"
+    >
+      <span class="back-to-top-icon" aria-hidden="true">
+        <iconify-icon icon="octicon:comment-discussion-16"></iconify-icon>
+      </span>
+    </a>
+    <a
+      class="back-to-top page-anchor-action"
+      th:if="${singlePage != null and singlePage.spec.slug == 'about' and haloCommentEnabled}"
+      href="#page-comments"
+      aria-label="前往评论"
+      title="前往评论"
+    >
+      <span class="back-to-top-icon" aria-hidden="true">
+        <iconify-icon icon="octicon:comment-discussion-16"></iconify-icon>
+      </span>
+    </a>
+    <a
+      class="back-to-top page-anchor-action"
+      th:if="${linksTitle != null and theme.config.links.link_application_enabled != false}"
+      href="#link-application"
+      aria-label="申请友链"
+      title="申请友链"
+    >
+      <span class="back-to-top-icon" aria-hidden="true">
+        <iconify-icon icon="octicon:link-16"></iconify-icon>
+      </span>
+    </a>
+
+    <footer class="site-footer">
+      <div class="footer-inner" th:with="footerConfig=${theme.config.footer}">
+        <div class="footer-primary">
+          <span class="footer-copyright">
+            <span aria-hidden="true">©</span>
+            <span th:text="${#temporals.year(#temporals.createNow())}">2026</span>
+            <strong th:text="${site.title}">站点名称</strong>
+            <span>保留所有权利</span>
+          </span>
+          <span class="footer-halo"><halo:footer /></span>
+        </div>
+
+        <div
+          class="footer-records"
+          th:if="${footerConfig != null and (not #strings.isEmpty(footerConfig.icp_number) or not #strings.isEmpty(footerConfig.public_security_number))}"
+        >
+          <a
+            th:if="${not #strings.isEmpty(footerConfig.icp_number)}"
+            href="https://beian.miit.gov.cn/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg class="footer-icp-icon" viewBox="0 0 1024 1024" aria-hidden="true">
+              <path
+                d="M893.866667 224c-44.8-14.933333-134.4-44.8-179.2-66.133333-89.6-44.8-123.733333-74.666667-157.866667-100.266667-12.8-10.666667-27.733333-14.933333-44.8-14.933333s-32 4.266667-44.8 12.8c-34.133333 25.6-68.266667 55.466667-157.866667 100.266666-44.8 21.333333-134.4 51.2-179.2 66.133334-29.866667 10.666667-46.933333 36.266667-44.8 66.133333 8.533333 98.133333 32 288 89.6 405.333333 68.266667 134.4 236.8 238.933333 302.933334 279.466667 10.666667 6.4 21.333333 8.533333 34.133333 8.533333s23.466667-2.133333 34.133333-8.533333c66.133333-40.533333 234.666667-145.066667 302.933334-279.466667 57.6-117.333333 81.066667-307.2 89.6-401.066666 2.133333-32-17.066667-59.733333-44.8-68.266667zM810.666667 674.133333c-42.666667 85.333333-138.666667 172.8-285.866667 262.4-4.266667 0-8.533333 2.133333-12.8 2.133334s-8.533333-2.133333-10.666667-4.266667c-149.333333-87.466667-245.333333-177.066667-288-260.266667C153.6 554.666667 132.266667 347.733333 128 288c-2.133333-14.933333 12.8-21.333333 17.066667-23.466667l17.066666-6.4c49.066667-17.066667 125.866667-42.666667 168.533334-64 81.066667-40.533333 119.466667-70.4 151.466666-93.866666 4.266667-4.266667 8.533333-6.4 12.8-10.666667 0-2.133333 6.4-4.266667 14.933334-4.266667 8.533333 0 14.933333 2.133333 17.066666 4.266667 4.266667 4.266667 8.533333 6.4 12.8 10.666667 29.866667 23.466667 68.266667 53.333333 151.466667 93.866666 42.666667 21.333333 117.333333 46.933333 168.533333 64l17.066667 6.4c4.266667 2.133333 17.066667 6.4 17.066667 23.466667-2.133333 59.733333-23.466667 266.666667-83.2 386.133333z m-70.4-300.8l-134.4 134.4-61.866667-61.866666c-8.533333-8.533333-21.333333-8.533333-29.866667 0s-8.533333 21.333333 0 29.866666l76.8 76.8c4.266667 4.266667 8.533333 6.4 14.933334 6.4s10.666667-2.133333 14.933333-6.4l149.333333-149.333333c8.533333-8.533333 8.533333-21.333333 0-29.866667s-21.333333-8.533333-29.866666 0z m-409.6 10.666667h298.666666c6.4 0 10.666667-4.266667 10.666667-10.666667s-4.266667-10.666667-10.666667-10.666666h-298.666666c-6.4 0-10.666667 4.266667-10.666667 10.666666s4.266667 10.666667 10.666667 10.666667z m320 234.666667h-320c-6.4 0-10.666667 4.266667-10.666667 10.666666s4.266667 10.666667 10.666667 10.666667h320c6.4 0 10.666667-4.266667 10.666666-10.666667s-4.266667-10.666667-10.666666-10.666666z m-320-106.666667h106.666666c6.4 0 10.666667-4.266667 10.666667-10.666667s-4.266667-10.666667-10.666667-10.666666h-106.666666c-6.4 0-10.666667 4.266667-10.666667 10.666666s4.266667 10.666667 10.666667 10.666667z"
+              ></path>
+            </svg>
+            <span th:text="${footerConfig.icp_number}">粤ICP备XXXXXXXX号</span>
+          </a>
+          <a
+            th:if="${not #strings.isEmpty(footerConfig.public_security_number)}"
+            href="https://beian.mps.gov.cn/#/query/webSearch"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg class="footer-public-security-icon" viewBox="0 0 1024 1024" aria-hidden="true">
+              <path
+                d="M956.48 263.872l-2.752-24.064-24.384-0.96c-3.648-0.064-91.776-4.672-103.616-108.736l-1.984-17.28-16.384-6.08C517.248 0.064 517.504 0.192 509.632 0.064L501.504 0.064l-4.48 2.816C487.36 6.4 440.512 23.68 214.784 106.816L198.464 112.896l-1.984 17.28C184.832 231.168 101.888 238.464 92.672 238.848L68.544 239.808 65.6 263.872c-0.64 5.696-62.336 571.264 426.752 758.272L497.344 1024l27.584 0 4.928-1.856C1018.88 835.136 957.12 269.568 956.48 263.872L956.48 263.872M514.368 967.36 507.84 967.36c-184.32-72.128-305.344-209.92-359.552-409.472C116.608 441.344 117.888 335.936 120.32 292.032c47.616-10.752 112.448-48 129.728-137.792 175.68-64.64 237.76-87.424 260.48-96 18.176 6.592 76.224 27.904 261.44 96 17.472 89.792 82.112 127.04 129.856 137.792C907.264 392.256 905.6 814.272 514.368 967.36L514.368 967.36M514.368 967.36 514.368 967.36z"
+              ></path>
+              <path
+                d="M511.104 176.512 420.48 360.064l-202.56 29.44 146.56 142.848-34.624 201.6L511.104 638.72l180.992 95.232-34.496-201.6 146.624-142.848L601.6 360.064 511.104 176.512M511.104 176.512 511.104 176.512z"
+              ></path>
+            </svg>
+            <span th:text="${footerConfig.public_security_number}">
+              粤公网安备 XXXXXXXXXXXXXX号
+            </span>
+          </a>
+        </div>
+
+        <div
+          class="footer-provider"
+          th:if="${footerConfig != null and (not #strings.isEmpty(footerConfig.provider_name) or not #strings.isEmpty(footerConfig.provider_logo) or not #strings.isEmpty(footerConfig.site_start_time))}"
+        >
+          <span
+            class="footer-provider-service"
+            th:if="${not #strings.isEmpty(footerConfig.provider_name) or not #strings.isEmpty(footerConfig.provider_logo)}"
+          >
+            <iconify-icon icon="material-symbols:cloud-outline" aria-hidden="true"></iconify-icon>
+            <a
+              th:if="${not #strings.isEmpty(footerConfig.provider_url)}"
+              th:href="${footerConfig.provider_url}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                th:if="${not #strings.isEmpty(footerConfig.provider_logo)}"
+                th:src="${footerConfig.provider_logo}"
+                th:alt="${footerConfig.provider_name ?: '云服务商'}"
+              />
+              <span
+                th:if="${#strings.isEmpty(footerConfig.provider_logo)}"
+                th:text="${footerConfig.provider_name}"
+                >云服务商</span
+              >
+            </a>
+            <span
+              class="footer-provider-static"
+              th:if="${#strings.isEmpty(footerConfig.provider_url)}"
+            >
+              <img
+                th:if="${not #strings.isEmpty(footerConfig.provider_logo)}"
+                th:src="${footerConfig.provider_logo}"
+                th:alt="${footerConfig.provider_name ?: '云服务商'}"
+              />
+              <span
+                th:if="${#strings.isEmpty(footerConfig.provider_logo)}"
+                th:text="${footerConfig.provider_name}"
+                >云服务商</span
+              >
+            </span>
+          </span>
+          <span
+            class="footer-runtime"
+            th:if="${not #strings.isEmpty(footerConfig.site_start_time)}"
+          >
+            <iconify-icon icon="mingcute:time-line" aria-hidden="true"></iconify-icon>
+            <span>已运行</span>
+            <strong
+              data-site-runtime
+              th:attr="data-start=${footerConfig.site_start_time}"
+              aria-live="off"
+              >0 天 00 时 00 分 00 秒</strong
+            >
+          </span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

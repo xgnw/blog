@@ -1,0 +1,91 @@
+<include
+  src="layout.html"
+  activeHome=""
+  activePosts=""
+  activeProjects=""
+  activePackages=""
+  activeWorks="is-active"
+  shellClass=""
+  sidebarClass=""
+  contentClass=""
+>
+  <template name="head">
+    <title th:text="|作品 - ${site.title}|">作品</title>
+  </template>
+
+  <section class="works-page">
+    <header class="links-hero">
+      <div>
+        <p class="links-eyebrow">Works</p>
+        <h1>作品</h1>
+        <p>折腾过的小工具和网页都在这里，能公开的都能点开看。</p>
+      </div>
+      <span class="links-count" th:if="${works != null}">
+        <span th:text="${#lists.size(works)}">0</span>
+        <span>个项目</span>
+      </span>
+    </header>
+
+    <div class="links-empty" th:if="${works == null or #lists.isEmpty(works)}">
+      <iconify-icon icon="octicon:project-16"></iconify-icon>
+      <h2>还没有作品</h2>
+      <p>在 content/data/works.json 里加条目，这里就会自动出现。</p>
+    </div>
+
+    <div class="works-grid" th:if="${works != null and not #lists.isEmpty(works)}">
+      <article class="work-card" th:each="work : ${works}">
+        <div class="work-thumb">
+          <img th:if="${not #strings.isEmpty(work.logo)}" th:src="${work.logo}" th:alt="${work.name}" />
+          <iconify-icon
+            th:if="${#strings.isEmpty(work.logo) and not #strings.isEmpty(work.icon)}"
+            th:attr="icon=${work.icon}"
+            aria-hidden="true"
+          ></iconify-icon>
+          <span
+            th:if="${#strings.isEmpty(work.logo) and #strings.isEmpty(work.icon)}"
+            th:text="${#strings.substring(work.name, 0, 1)}"
+            >W</span
+          >
+        </div>
+
+        <div class="work-body">
+          <div class="work-head">
+            <h2 class="work-title" th:text="${work.name}">作品名</h2>
+            <span
+              class="work-status"
+              th:if="${not #strings.isEmpty(work.status)}"
+              th:text="${work.status}"
+              >已上线</span
+            >
+          </div>
+
+          <p class="work-desc" th:text="${work.description}">一句话介绍这个作品。</p>
+
+          <div class="work-tags" th:if="${work.tags != null and not #lists.isEmpty(work.tags)}">
+            <span class="work-tag" th:each="tag : ${work.tags}" th:text="${tag}">标签</span>
+          </div>
+
+          <div class="work-foot">
+            <span
+              class="work-date"
+              th:if="${not #strings.isEmpty(work.date)}"
+              th:text="${work.date}"
+              >2026-01-01</span
+            >
+            <a
+              class="work-open"
+              th:if="${not #strings.isEmpty(work.url)}"
+              th:href="${work.url}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              打开
+              <iconify-icon icon="octicon:arrow-up-right-16" aria-hidden="true"></iconify-icon>
+            </a>
+            <span class="work-open is-muted" th:if="${#strings.isEmpty(work.url)}">暂未公开</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</include>

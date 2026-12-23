@@ -1,0 +1,19 @@
+<include
+  src="layout.html"
+  activeHome=""
+  activePosts=""
+  activeProjects=""
+  activePackages="is-active"
+  shellClass=""
+  sidebarClass=""
+  contentClass=""
+  showBackToTop="true"
+>
+  <template name="head">
+    <title th:text="|Tags - ${site.title}|">Tags</title>
+  </template>
+
+  <h1>Tags</h1>
+  <ul class="tag-list" data-taxonomy-page-list data-taxonomy-kind="tags"></ul>
+  <p class="taxonomy-list-empty" data-taxonomy-page-empty hidden>暂无标签。</p>
+</include>

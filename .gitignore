@@ -1,0 +1,11 @@
+node_modules/
+dist/
+_shots/
+dev.log
+dev.err.log
+.DS_Store
+*.locallogin.log
+.wrangler/
+desktop/node_modules/
+desktop/release/
+tools/.icon-cache/

@@ -1,0 +1,45 @@
+<include
+  src="layout.html"
+  activeHome=""
+  activePosts=""
+  activeProjects=""
+  activePackages=""
+  shellClass=""
+  sidebarClass=""
+  contentClass=""
+>
+  <template name="head">
+    <title th:text="|${singlePage.spec.title} - ${site.title}|">留言板</title>
+  </template>
+
+  <section class="message-page">
+    <header class="message-heading">
+      <div>
+        <p class="message-eyebrow">Message board</p>
+        <h1 th:text="${singlePage.spec.title}">留言板</h1>
+        <p class="message-lead">想法、建议、想说的话，都可以写在这里。填个昵称就能发。</p>
+      </div>
+    </header>
+
+    <div
+      class="message-intro article-content"
+      th:if="${singlePage.content != null and not #strings.isEmpty(singlePage.content.content)}"
+      th:utext="${singlePage.content.content}"
+    ></div>
+
+    <section class="message-compose" id="message-comments">
+      <halo:comment
+        th:if="${haloCommentEnabled and singlePage.spec.allowComment}"
+        group="content.halo.run"
+        kind="SinglePage"
+        th:attr="name=${singlePage.metadata.name}"
+      />
+      <p
+        class="message-comments-disabled"
+        th:if="${not haloCommentEnabled or not singlePage.spec.allowComment}"
+      >
+        当前页面未启用评论。
+      </p>
+    </section>
+  </section>
+</include>

@@ -1,0 +1,74 @@
+{
+  "name": "halo-static-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "桌面客户端：管理 halo-theme-github-static 静态站点",
+  "author": "dengchuanfu",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.dengchuanfu.halostaticstudio",
+    "productName": "HaloStaticStudio",
+    "asar": false,
+    "compression": "normal",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "no-electron.cjs",
+      "yaml-patch.cjs",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "site-template",
+        "filter": [
+          "content/**/*",
+          "theme/**/*",
+          "tools/**/*",
+          "!tools/.icon-cache/**",
+          "public/**/*",
+          "functions/**/*",
+          "dist/**/*",
+          "package.json",
+          "wrangler.toml"
+        ]
+      },
+      {
+        "from": "../node_modules",
+        "to": "site-template/node_modules",
+        "filter": [
+          "**/*",
+          "!**/*.map",
+          "!**/*.md",
+          "!**/.cache/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "HaloStaticStudio-${version}.exe",
+      "unpackDirName": "HaloStaticStudio"
+    }
+  }
+}

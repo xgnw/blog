@@ -1,0 +1,339 @@
+# halo-theme-github-static
+
+把 [halo-theme-github](https://github.com/dengchuanfu/halo-theme-github)（Halo 2 的 GitHub 风格主题）改造成**纯静态站点**，一次构建，可直接部署到 Netlify / Vercel / Cloudflare Pages，不需要 Halo 服务端、不需要 Java、不需要数据库。
+
+构建产物 `dist/` 是纯 HTML + JS + CSS + JSON，任何静态托管都能跑。
+
+## 为什么不能直接把原主题丢上去
+
+原主题是 Halo 的 Thymeleaf 模板：页面由 Halo 后端渲染，前端还会调用 `/apis/api.content.halo.run/...`、`api.moment.halo.run`、`api.photo.halo.run`、`/trackers/upvote`、搜索接口等。静态托管上这些接口都不存在，页面会白屏或缺数据。
+
+所以这里改了两处：
+
+1. **模板在构建时渲染**：`tools/` 里实现了一个精简的 Thymeleaf 子集（`<include>` / `<slot>` / `{{参数}}` / `th:each` / `th:if` / `th:text` / `th:attr` / `@{...}` / `${...}` / `#strings` 等），把 `theme/templates/*.html` 在 Node 里跑成静态 HTML。
+2. **前端接口换成静态数据**：`theme/js/static-api.ts` 拦截主题原有的 `fetch('/apis/...')`，改从构建生成的 `data/content.json`、`data/search-index.json` 读数据。贡献图、站点动态、标签云、搜索、分类/标签列表因此都还在。
+
+主题本身的 HTML/CSS/JS 几乎没动，视觉与原主题一致。
+
+## 快速开始
+
+```bash
+npm install
+npm run dev      # 构建 + 本地预览 http://localhost:4321（带 --watch 可自动重建）
+npm run build    # 只构建，产物在 dist/
+npm run serve    # 用 serve 起一个静态服务器预览 dist/
+```
+
+命令行方式要求 Node 18+（推荐 20）。
+
+## 桌面客户端
+
+不想敲命令就双击根目录的 `启动客户端.bat`（Windows）：文章、页面、瞬间、图库、友链、评论都能在里面改，右上角按钮直接构建和部署到 Cloudflare Pages。
+
+客户端可以管理：站点信息、菜单与图标、页脚显示顺序（拖拽 / ↑↓ 调整后写回 `content/site.yaml` 的 `theme.footer.order`）、在线状态 emoji 选择器（带气泡预览）等。用法见 `desktop/README.md`。
+
+客户端用的是 Electron 自带的那个 Node 运行时，**本机不用装 Node.js**，构建脚本和 `wrangler` 都跑在它上面；部署前只需保证这台机器 `wrangler login` 过一次。安装包用 electron-builder 打成免安装 exe（约 118 MB，`desktop/release/HaloStaticStudio-1.0.0.exe`，不进仓库）。
+
+## 目录结构
+
+```
+content/                  内容（等价于 Halo 后台里写的东西）
+  site.yaml               站点信息 + 主题设置 + 菜单 + 分页 + 评论
+  posts/*.md              文章
+  pages/*.md              独立页面（about、留言板等）
+  data/moments.json       瞬间
+  data/photos.json        图库影集
+  data/links.json         友链
+public/                   原样复制到 dist/ 根（头像、_headers、_redirects 等）
+theme/
+  templates/              原主题模板（只改了极小部分，见下）
+  css/  js/  assets/      原主题样式、脚本、图片
+  settings.yaml           原主题的设置项定义（作为主题默认值）
+tools/
+  expr.mjs                Thymeleaf 表达式求值
+  render.mjs              模板 include/slot 展开 + th:* 处理
+  content.mjs             内容 → Halo 形状的数据对象
+  build.mjs               构建主流程（页面路由、打包、sitemap、rss）
+  check.mjs               构建后自检（残留 th: / {{}} / <halo:）
+  dev.mjs                 本地预览服务器
+functions/api/            Pages Functions：comments.js（评论）、visit.js（访问统计）
+comments/                 D1 建表脚本（schema.sql 评论、visits.sql 访问统计）
+desktop/                  Electron 客户端（管理内容 / 构建 / 部署）
+dist/                     构建产物（可直接发布）
+```
+
+## 写内容
+
+### 文章 `content/posts/*.md`
+
+文件名即 URL slug（`hello-world.md` → `/posts/hello-world/`）。Front matter 支持：
+
+```yaml
+---
+title: 文章标题
+date: 2026-12-01 10:00:00
+categories: [运维笔记]        # 对应 site.yaml 里 taxonomy 的 name
+tags: [Nginx, 排障]
+description: 列表页和搜索里显示的摘要
+cover: https://example.com/cover.jpg   # 可选，有封面时归档页显示卡片
+draft: false                 # true 则跳过
+---
+```
+
+正文是标准 Markdown。
+
+### 独立页面 `content/pages/*.md`
+
+```yaml
+---
+title: 关于
+slug: about                  # 输出到 /about/
+template: page               # 可选
+---
+```
+
+### 瞬间 / 图库 / 友链
+
+- `content/data/moments.json`：`[{ "content": "...", "date": "2026-12-01", "images": [] }]`
+- `content/data/photos.json`：`[{ "name": "旅途", "slug": "travel", "description": "...", "date": "2026-11-01", "photos": [{ "name": "...", "url": "..." }] }]`
+  - `slug` 决定影集目录 `/photos/travel/`，不填就按 `name` 生成；中文名建议显式给 slug。
+- `content/data/links.json`：`[{ "name": "朋友们", "links": [{ "name": "Halo", "url": "...", "description": "..." }] }]`
+
+### 站点与主题配置 `content/site.yaml`
+
+字段和 Halo 主题设置一一对应（`theme.basic`、`theme.sidebar`、`theme.about`、`theme.footer` …），没写的项回落到 `theme/settings.yaml` 的默认值。菜单、分页条数、评论开关也在这里。
+
+分类/标签的描述、标签色写在 `taxonomy` 下：
+
+```yaml
+taxonomy:
+  categories:
+    - name: 运维笔记
+      slug: ops              # 影响 URL：/categories/ops/
+      description: 服务器与排障记录
+```
+
+## 部署
+
+三个平台的产物完全相同，都是 `dist/`。本仓库目前实际运行在 **Cloudflare Pages** 上，线上地址：**https://a.432600.xyz**
+
+### 当前线上部署实况
+
+| 项目 | 值 |
+| --- | --- |
+| 平台 | Cloudflare Pages |
+| 项目名 | `halo-theme-github-static` |
+| 生产分支 | `main` |
+| 自定义域名 | `https://a.432600.xyz` |
+| 部署预览域名 | `https://<deployment-id>.halo-theme-github-static.pages.dev` |
+| 构建命令 | `npm run build`（= `node tools/build.mjs`） |
+| 输出目录 | `dist`（`wrangler.toml` → `pages_build_output_dir = "dist"`） |
+| 兼容日期 | `compatibility_date = "2026-01-01"` |
+| Pages Functions | `functions/api/comments.js`、`functions/api/visit.js` |
+| D1 数据库 | `halo-comments`（`c13fce63-90bb-4b4f-b50e-0ed64c117e07`），binding `DB` |
+| 缓存 / 安全头 | `public/_headers` → `dist/_headers` |
+| 旧链接重定向 | `public/_redirects` → `/archives/:name` 301 到 `/posts/:name/` |
+| 404 | `dist/404.html`（由 `theme/templates/404.html` 构建，与其他页同一套页脚） |
+
+> 仓库上 GitHub 之后，Cloudflare Pages 里可以选择 **Connect to Git**（构建命令 `npm run build`、输出目录 `dist`）自动构建；也可以继续用下面的 wrangler 从本地 `dist/` 直传，两者不冲突。
+
+### 每次发版流程
+
+```bash
+# 1. 构建：esbuild 打包 JS/CSS、内联图标、生成页面 / sitemap / rss / 数据 JSON
+npm run build
+
+# 2. 部署：必须带 functions/ 一起上传（下面这条就行，wrangler.toml 已写好项目名与输出目录）
+npx wrangler pages deploy dist --project-name halo-theme-github-static --branch main --commit-dirty=true
+```
+
+本机没有全局 Node 时，用仓库内置的那份：
+
+```bash
+node node_modules/wrangler/bin/wrangler.js pages deploy dist \
+  --project-name halo-theme-github-static --branch main --commit-dirty=true
+```
+
+部署成功后先访问 `<deployment-id>.halo-theme-github-static.pages.dev` 验证，再看自定义域名。自定义域名若还是旧内容，是 Cloudflare 边缘缓存，加随机参数访问一次即可（`https://a.432600.xyz/?v=1`）。
+
+### 图标子集（改菜单 / 改图标时）
+
+菜单图标来自 `tools/icons-subset.json`（已提交）。**改了图标名要重新抓一次**，顺序必须是 build → fetch-icons → build：
+
+```bash
+npm run build              # 先构建，收集模板里用到的图标名
+node tools/fetch-icons.mjs  # 下载图标（需要能访问 cdn.jsdelivr.net）
+npm run build              # 再构建，把新图标内联进 dist/assets/local-icons.js
+```
+
+线上不依赖任何图标 CDN；`fetch-icons.mjs` 在图标集没有声明尺寸时按 Iconify 规范默认 16px（写成 24 会出现「图标偏上、偏小」的经典问题）。
+
+### 首次在新账号 / 新项目部署
+
+```bash
+npx wrangler login
+npx wrangler pages project create halo-theme-github-static --production-branch main
+npx wrangler d1 create halo-comments        # 把返回的 database_id 填进 wrangler.toml
+npx wrangler d1 execute halo-comments --remote --file comments/schema.sql   # 评论表
+npx wrangler d1 execute halo-comments --remote --file comments/visits.sql   # 访问统计表
+npm run build
+npx wrangler pages deploy dist --project-name halo-theme-github-static --branch main
+```
+
+### Netlify
+
+连接仓库即可，`netlify.toml` 已声明构建命令、发布目录、缓存头和 `/archives/:name → /posts/:name/` 301。命令行：
+
+```bash
+npm run build
+npx netlify deploy --prod --dir=dist
+```
+
+### Vercel
+
+导入仓库，`vercel.json` 已声明 `buildCommand`、`outputDirectory: dist`、`trailingSlash: true` 和重定向。命令行：
+
+```bash
+npm run build
+npx vercel deploy --prod
+```
+
+> 三个平台都自带 404 处理：根目录的 `404.html` 会被识别为自定义错误页。文章/影集地址统一带尾斜杠，务必保留 `trailingSlash` 类配置，否则子路径资源会 404。
+
+## 与原 Halo 主题的差异
+
+静态化之后有些服务端能力没法保留，处理方式如下：
+
+| 原功能 | 静态站处理 |
+| --- | --- |
+| 评论 `<halo:comment>` | 换成自带评论（Pages Functions + D1，见下文「评论」一节），也可切回 giscus |
+| 点赞 `/trackers/upvote` | 只展示统计数字，不提供点击 |
+| 阅读量 | 自带 `/api/visit` + D1 实时统计（同 IP 同页每天只计一次），侧栏显示全站总数、列表页显示单篇 |
+| 登录态、`sec:authorize`、通知、发布菜单 | 构建时整块移除 |
+| 插件片段（`~{plugin:personalassets:...}`） | 移除，个人资产页不生成 |
+| 留言板 | 默认不生成；需要就复制一份独立页模板 |
+| 文章搜索 | 改用构建时生成的 `data/search-index.json`，本地打分（标题 6 / 摘要 3 / 正文 1） |
+| 图库相册链接 | 由 `/photos?group=xxx` 改成 `/photos/<slug>/` |
+| 分页 | 归档分页为真实静态页 `/archives/page/2/`；分类/标签/瞬间分页在客户端完成 |
+
+主题模板只改了两处：`photos.html` 的相册链接规则，以及新增的 `templates/404.html`。
+
+## 评论
+
+评论默认是**自带的**，不依赖 GitHub、不需要装任何第三方应用：接口是同域的 `/api/comments`（`functions/api/comments.js`，Cloudflare Pages Functions），数据存在 D1 里，前端在 `theme/js/comments.ts`。
+
+首次部署需要两步（本仓库已经配好，换账号/换项目时照做）：
+
+```bash
+# 1. 建库（记下返回的 database_id，填进根目录 wrangler.toml 的 [[d1_databases]]）
+npx wrangler d1 create halo-comments
+
+# 2. 建表
+npx wrangler d1 execute halo-comments --remote --file comments/schema.sql
+```
+
+之后部署要带上 Functions，用**不带目录参数**的命令（它读 `wrangler.toml` 的 `pages_build_output_dir` 并把 `functions/` 一起打包）：
+
+```bash
+npm run build
+npx wrangler pages deploy --branch main
+```
+
+本地预览评论要用 `npx wrangler pages dev dist`（`npm run dev` 只有静态服务器，没有 Functions，评论区会显示加载失败）。
+
+防护是轻量级的：昵称 1–24 字、内容 1–1000 字、同一 IP 30 秒只能发一条、蜜罐字段拦机器人；没有登录和审核后台，`comments` 表里有 `hidden` 字段，想删某条直接：
+
+```bash
+npx wrangler d1 execute halo-comments --remote --command "UPDATE comments SET hidden = 1 WHERE id = 12"
+```
+
+### 想换成 giscus
+
+`content/site.yaml` 里把 `provider` 改成 `giscus`，补上 `repo` / `repoId` / `category` / `categoryId`（在 [giscus.app](https://giscus.app/zh-CN) 填仓库名就能生成），重新构建即可；原来的 builtin 代码不参与。
+
+## 访问统计
+
+同样是自带的，不接第三方统计（不蒜子 / Umami / GA 都没装）：
+
+| 接口 | 说明 |
+| --- | --- |
+| `POST /api/visit` | 记录一次访问，body `{ "path": "/posts/xxx" }`，返回该页与全站计数 |
+| `GET /api/visit?paths=/a,/b` | 只读查询，最多 200 个路径 |
+
+- 数据在 D1 的 `visits`（path → count）和 `visit_log`（`day + path + ip_hash` 主键）两张表，建表语句见 `comments/visits.sql`。
+- 去重：同一 IP 对同一页面**每天只计一次**，按北京时间（UTC+8）切天；IP 只存 `SHA-256(salt + ip)` 哈希，不落明文（salts 用环境变量 `IP_SALT`）。
+- 前端在 `theme/js/main.ts` 的 `setupVisitStats()`：`[data-visit-total]` 是侧栏全站数，`[data-visit-path]` 是列表页单篇数；`sessionStorage` 保证一次会话只上报一次。
+
+评论数同理：`GET /api/comments?counts=1` 返回 `{ total, paths }`（只统计 `hidden = 0`），前端 `setupCommentStats()` + 发表成功后 `bumpGlobalCommentCount()` 即时 +1。
+
+直接查线上数据：
+
+```bash
+npx wrangler d1 execute halo-comments --remote --command "SELECT path, count FROM visits ORDER BY count DESC"
+```
+
+## 改主题样式 / 脚本
+
+- 样式在 `theme/css/*.css`，脚本在 `theme/js/*.ts`，构建时用 esbuild 打包成 `dist/assets/{main,index,post,business,sponsor}.js|css`，模板里的 `./js/main.ts` 在渲染时会自动映射到 `/assets/main.js`。
+- 改完执行 `npm run build`；`node tools/check.mjs` 会提示模板里是否有没被渲染掉的 `th:`、`{{}}`、`<halo:`。
+- 需要新的 Halo 标签支持时，改 `tools/render.mjs` 与 `tools/expr.mjs`，两者都是纯字符串/DOM 处理，不依赖 cheerio 之外的运行时。
+
+## 配套的 Hexo / Hugo 主题
+
+同一套界面和功能已经移植成两个能独立使用的主题，**各自单独一个仓库**，不在本仓库内：
+
+| 仓库 | 说明 |
+| --- | --- |
+| [`hexo-theme-github`](https://github.com/babiwwa/hexo-theme-github) | Hexo 主题，自带 generator 生成 `/archives/`、`/tags/`、`/categories/`、`/characters/`、`404.html` 和 `/data/*.json`，不依赖 `hexo-generator-*` 插件 |
+| [`hugo-theme-github`](https://github.com/babiwwa/hugo-theme-github) | Hugo 主题（0.120+），`layouts/partials/publish-data.html` 用 `resources.FromString` 在构建时写出 `/data/content.json`、`/data/search-index.json` |
+
+两套主题的安装、配置字段、菜单/图标规则、页脚顺序、角色墙数据、评论接法、与 Halo 版的差异清单，见各自仓库的 `README.md`。功能覆盖面与本站一致：首页贡献图、站点动态、归档筛选、站内搜索、标签云、分类列表、角色墙、页脚顺序、404 版式。
+
+## 验证过的页面
+
+首页、`/archives/`（含分页）、`/categories/`、`/categories/<slug>/`、`/tags/`、`/tags/<slug>/`、`/posts/<slug>/`、独立页、`/moments/` + 详情、`/photos/` + 影集、`/links/`、`/about/`、`404.html`，以及 `sitemap.xml`、`rss.xml`、`robots.txt`、`data/content.json`、`data/search-index.json`。
+
+## 常见问题
+
+**构建报“找不到 include 文件”**：`<include src="...">` 会在当前目录、`theme/templates/`、`theme/templates/partials/` 三级里找，检查文件名是否拼错。
+
+**页面里出现了没被替换的 `{{xxx}}`**：说明这个参数没在 include 标签上声明，在 `<include>` 上补 `xxx="值"` 即可。
+
+**图片/头像不显示**：放在 `public/` 下的文件用绝对路径引用（`/avatar.svg`），外部图片直接用完整 URL。
+
+**想换成自己的域名**：改 `content/site.yaml` 的 `site.url`，它决定 sitemap 和 rss 里的绝对链接。
+
+## 备份包
+
+`halo-theme-github-static-backup-<日期>.zip` 是整站备份，解压后即可还原或迁走。当前包体约 9.4 MB / 162 个文件；上传 GitHub 建议用仓库的 **Releases → 附件**，或直接提交到仓库里（远低于 100 MB 单文件限制）。
+
+| 包含 | 说明 |
+| --- | --- |
+| `theme/` `tools/` `content/` `public/` `functions/` `comments/` | 源码、模板、内容、Functions、D1 建表脚本 |
+| `desktop/`（除 `node_modules`、`release`） | Electron 客户端源码 |
+| `dist/` | 已构建好的可发布产物（45 个页面 + assets、data、sitemap、rss、404） |
+| 根目录配置 | `package.json`、`package-lock.json`、`wrangler.toml`、`netlify.toml`、`vercel.json`、`.gitignore`、`启动客户端.bat` |
+
+**没有打包**的东西（体积或敏感原因）：
+
+- `node_modules/`、`desktop/node_modules/`：`npm install` 重装即可；
+- `desktop/release/HaloStaticStudio-1.0.0.exe`：118 MB，超过 GitHub 单文件 100 MB 限制，需要时按 `desktop/README.md` 重新打包；
+- `.git/`、`.wrangler/`：本地版本库与 wrangler 登录缓存；
+- `tools/` 下的图标下载缓存（`solar.json`、`mdi.json` 等约 45 MB），`node tools/fetch-icons.mjs` 可重新生成。
+
+还原步骤：
+
+```bash
+unzip halo-theme-github-static-backup-<日期>.zip
+cd halo-theme-github-static
+npm install
+npm run build          # 重新生成 dist/
+npx wrangler login
+npx wrangler pages deploy dist --project-name halo-theme-github-static --branch main
+```
+
+> 备份包只含代码与构建产物，**不含 D1 里的评论和访问数据**。要一起备份线上数据，导出：
+
+```bash
+npx wrangler d1 export halo-comments --remote --output halo-comments-backup.sql
+```

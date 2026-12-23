@@ -1,0 +1,27 @@
+[
+  {
+    "name": "旅途",
+    "slug": "travel",
+    "description": "路上随手拍的一些画面",
+    "date": "2026-11-01",
+    "photos": [
+      { "name": "清晨的高速", "url": "https://picsum.photos/seed/photo-1/1200/800" },
+      { "name": "隧道尽头", "url": "https://picsum.photos/seed/photo-2/1200/800" },
+      { "name": "陌生小镇", "url": "https://picsum.photos/seed/photo-3/1200/800" },
+      { "name": "雨后", "url": "https://picsum.photos/seed/photo-4/1200/800" },
+      { "name": "夜路", "url": "https://picsum.photos/seed/photo-5/1200/800" },
+      { "name": "归途", "url": "https://picsum.photos/seed/photo-6/1200/800" }
+    ]
+  },
+  {
+    "name": "桌面",
+    "slug": "desk",
+    "description": "工作台的日常",
+    "date": "2026-10-12",
+    "photos": [
+      { "name": "键盘", "url": "https://picsum.photos/seed/photo-7/1200/800" },
+      { "name": "屏幕", "url": "https://picsum.photos/seed/photo-8/1200/800" },
+      { "name": "咖啡", "url": "https://picsum.photos/seed/photo-9/1200/800" }
+    ]
+  }
+]
