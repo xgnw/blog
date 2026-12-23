@@ -13,16 +13,29 @@ theme:
   basic:
     name: 爸比娃娃
     description: 既有爸比的责任，又有娃娃的童心。
-    profile_meta:
-      - text: 不在家工作室
-        icon: octicon:organization-16
-        url: ''
-      - text: WuHan
-        icon: octicon:location-16
-        url: ''
-      - text: admin@432600.xyz
-        icon: octicon:mail-16
+    # 社交图标行：显示在名字下方，一行小图标；icon 必须用离线图标包内已有的名字
+    social_links:
+      - icon: octicon:mark-github-16
+        label: GitHub
+        url: https://github.com/xgnw
+      - icon: octicon:mail-16
+        label: 邮箱
         url: mailto:admin@432600.xyz
+      - icon: octicon:rss-16
+        label: RSS
+        url: /rss.xml
+
+    # 原来的「工作室 / 城市 / 邮箱」文字行，已换成上面的社交图标行，需要时取消注释即可恢复
+    # profile_meta:
+    #   - text: 不在家工作室
+    #     icon: octicon:organization-16
+    #     url: ''
+    #   - text: WuHan
+    #     icon: octicon:location-16
+    #     url: ''
+    #   - text: admin@432600.xyz
+    #     icon: octicon:mail-16
+    #     url: mailto:admin@432600.xyz
     show_stats: true
     activity_limit: 6
     contribution_graph_english: false

@@ -18,40 +18,40 @@ spec:
           value: "我是真滴帅～"
           help: 显示在加粗名称下方的灰色文字
         - $formkit: array
-          name: profile_meta
-          label: 个人资料信息
+          name: social_links
+          label: 社交图标
           value:
-            - text: "社会大学"
-              icon: "octicon:organization-16"
-              url: ""
-            - text: "ShenZhen"
-              icon: "octicon:location-16"
-              url: ""
-            - text: "767267711@qq.com"
-              icon: "octicon:mail-16"
-              url: "mailto:767267711@qq.com"
-          addLabel: 添加资料信息
-          emptyText: 暂无资料信息
-          help: 可自定义内容、Iconify 图标和链接，并拖动调整显示顺序
+            - icon: "octicon:mark-github-16"
+              label: "GitHub"
+              url: "https://github.com/xgnw"
+            - icon: "octicon:mail-16"
+              label: "邮箱"
+              url: "mailto:admin@432600.xyz"
+            - icon: "octicon:rss-16"
+              label: "RSS"
+              url: "/rss.xml"
+          addLabel: 添加社交图标
+          emptyText: 暂无社交图标
+          help: 显示在侧栏名字下方的一排图标，鼠标悬停显示名称；图标须使用离线图标包内已有的名字
           itemLabels:
             - type: text
-              label: "$value.text"
+              label: "$value.label"
           children:
-            - $formkit: text
-              name: text
-              label: 内容
-              value: ""
-              placeholder: "社会大学"
             - $formkit: text
               name: icon
               label: Iconify 图标
-              value: "octicon:info-16"
-              placeholder: "octicon:organization-16"
+              value: "octicon:mark-github-16"
+              placeholder: "octicon:mark-github-16"
+            - $formkit: text
+              name: label
+              label: 名称（鼠标悬停显示）
+              value: ""
+              placeholder: "GitHub"
             - $formkit: text
               name: url
-              label: 链接（可选）
+              label: 链接
               value: ""
-              placeholder: "mailto:767267711@qq.com"
+              placeholder: "https://github.com/xgnw"
         - $formkit: checkbox
           name: show_stats
           label: 是否显示网站统计信息

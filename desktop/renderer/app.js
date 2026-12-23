@@ -2189,15 +2189,15 @@ const renderSettings = async (box) => {
       )}
 
       ${cfgList(
-        "个人资料条目",
-        "theme.basic.profile_meta",
+        "社交图标",
+        "theme.basic.social_links",
         [
-          { key: "text", label: "文字", placeholder: "WuHan" },
-          { key: "icon", label: "图标", type: "icon", placeholder: "点左侧图标选择" },
-          { key: "url", label: "链接", placeholder: "留空不可点" },
+          { key: "icon", label: "图标", type: "icon", placeholder: "octicon:mark-github-16" },
+          { key: "label", label: "名称", placeholder: "GitHub" },
+          { key: "url", label: "链接", placeholder: "https://github.com/xgnw" },
         ],
-        basic.profile_meta,
-        "显示在侧栏名字下方，可增删排序",
+        basic.social_links,
+        "侧栏名字下方的一排社交图标，鼠标悬停显示名称；图标可用 octicon:mark-github-16 / mail-16 / rss-16 / link-16、simple-icons:wechat / qq / gitee / alipay",
       )}
 
       ${cfgIcons(data.theme?.icons)}
