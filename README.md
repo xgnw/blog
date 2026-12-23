@@ -284,8 +284,8 @@ npx wrangler d1 execute halo-comments --remote --command "SELECT path, count FRO
 
 | 仓库 | 说明 |
 | --- | --- |
-| [`hexo-theme-github`](https://github.com/babiwwa/hexo-theme-github) | Hexo 主题，自带 generator 生成 `/archives/`、`/tags/`、`/categories/`、`/characters/`、`404.html` 和 `/data/*.json`，不依赖 `hexo-generator-*` 插件 |
-| [`hugo-theme-github`](https://github.com/babiwwa/hugo-theme-github) | Hugo 主题（0.120+），`layouts/partials/publish-data.html` 用 `resources.FromString` 在构建时写出 `/data/content.json`、`/data/search-index.json` |
+| [`hexo-theme-github`](https://github.com/xgnw/hexo-theme-github) | Hexo 主题，自带 generator 生成 `/archives/`、`/tags/`、`/categories/`、`/characters/`、`404.html` 和 `/data/*.json`，不依赖 `hexo-generator-*` 插件 |
+| [`hugo-theme-github`](https://github.com/xgnw/hugo-theme-github) | Hugo 主题（0.120+），`layouts/partials/publish-data.html` 用 `resources.FromString` 在构建时写出 `/data/content.json`、`/data/search-index.json` |
 
 两套主题的安装、配置字段、菜单/图标规则、页脚顺序、角色墙数据、评论接法、与 Halo 版的差异清单，见各自仓库的 `README.md`。功能覆盖面与本站一致：首页贡献图、站点动态、归档筛选、站内搜索、标签云、分类列表、角色墙、页脚顺序、404 版式。
 
