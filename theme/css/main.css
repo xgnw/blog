@@ -619,6 +619,7 @@ svg {
 
 .profile-name {
   margin: 0;
+  text-align: center;
   color: var(--fg);
   font-size: 24px;
   line-height: 1.25;
@@ -627,6 +628,7 @@ svg {
 
 .profile-username {
   margin: 0;
+  text-align: center;
   color: var(--fg-muted);
   font-size: 16px;
   line-height: 1.18;
@@ -679,6 +681,7 @@ svg {
 
 .profile-meta .profile-stats-row {
   flex-wrap: wrap;
+  justify-content: center;
   gap: 4px;
   padding-top: 2px;
   color: var(--fg-muted);
@@ -729,6 +732,7 @@ svg {
 }
 
 .sidebar-love-heading {
+  justify-content: center;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -852,6 +856,7 @@ svg {
 }
 
 .sidebar-tags-heading {
+  justify-content: center;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1015,6 +1020,7 @@ svg {
 .sidebar-category-list {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
   margin: 12px 0 0;
   padding: 0;
@@ -5531,6 +5537,7 @@ html[data-color-scheme="dark"] body {
 
 .sidebar-locnav-heading {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 6px;
   color: var(--fg);
@@ -5672,10 +5679,12 @@ html[data-color-scheme="dark"] body {
 /* 侧栏社交图标行（profile-social）：名字下方一排 GitHub 风线性社交图标 */
 .profile-social {
   display: flex;
+  width: 100%;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  margin: 0 0 0 -5px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
