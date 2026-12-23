@@ -12,6 +12,10 @@ const { createRequire } = require("node:module");
  * - 打包后：把内置的项目模板释放到用户数据目录，之后所有读写都在那里，
  *   这样 exe 放在任何电脑上双击就能用，不依赖安装 Node 或仓库位置。
  */
+// 独立的用户数据目录：旧客户端（halo-theme-github-static/desktop）和本客户端同名同 productName，
+// 共用同一个 Chromium profile 时，两者先后启动会因目录锁而静默退出，所以这里换成独立目录。
+app.setPath("userData", path.join(app.getPath("appData"), "GblogStudio"));
+
 const PACKAGED = app.isPackaged;
 const ROOT = PACKAGED ? path.join(app.getPath("userData"), "site") : path.resolve(__dirname, "..");
 const TEMPLATE_DIR = PACKAGED ? path.join(process.resourcesPath, "site-template") : "";
