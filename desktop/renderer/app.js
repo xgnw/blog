@@ -1600,7 +1600,7 @@ const renderComments = (box) => {
       <div class="card-head" style="margin-bottom:0">
         <div>
           <strong>评论管理</strong>
-          <div class="muted">数据来自 Cloudflare D1（halo-comments），隐藏后前台不再显示</div>
+          <div class="muted">数据来自 Cloudflare D1（Gblog），隐藏后前台不再显示</div>
         </div>
       </div>
       <div class="card" style="padding:0; overflow:auto">

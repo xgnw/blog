@@ -844,6 +844,8 @@ const parseWranglerJson = (text) => {
   }
 };
 
+const D1_DB = "Gblog";
+
 const wranglerArgs = (args) =>
   hasLocalWrangler()
     ? execNode(WRANGLER_CLI, args, ROOT, ["--require", NO_ELECTRON])
@@ -855,7 +857,7 @@ ipcMain.handle("comments:list", async () => {
   const { code, out, err } = await wranglerArgs([
     "d1",
     "execute",
-    "halo-comments",
+    D1_DB,
     "--remote",
     "--json",
     "--command",
@@ -877,7 +879,7 @@ ipcMain.handle("comments:exec", async (_e, sql) => {
   const { code, out, err } = await wranglerArgs([
     "d1",
     "execute",
-    "halo-comments",
+    D1_DB,
     "--remote",
     "--command",
     sql,
