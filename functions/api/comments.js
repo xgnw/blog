@@ -56,14 +56,14 @@ export async function onRequest(context) {
           ),
         ].slice(0, 200);
 
-        const totalRow = await env.DB.prepare(
+        const totalRow = await env.Gblog.prepare(
           'SELECT COUNT(*) AS n FROM comments WHERE hidden = 0',
         ).first();
         const counts = {};
 
         if (paths.length) {
           const placeholders = paths.map(() => '?').join(',');
-          const { results } = await env.DB.prepare(
+          const { results } = await env.Gblog.prepare(
             `SELECT path, COUNT(*) AS n FROM comments WHERE hidden = 0 AND path IN (${placeholders}) GROUP BY path`,
           )
             .bind(...paths)
@@ -78,7 +78,7 @@ export async function onRequest(context) {
       if (!PATH_RE.test(path)) return json({ error: 'path 不合法' }, 400);
       const limit = Math.min(Number(url.searchParams.get('limit')) || 50, 100);
 
-      const { results } = await env.DB.prepare(
+      const { results } = await env.Gblog.prepare(
         'SELECT id, name, content, created_at FROM comments WHERE path = ? AND hidden = 0 ORDER BY created_at ASC LIMIT ?',
       )
         .bind(path, limit)
@@ -114,14 +114,14 @@ export async function onRequest(context) {
       const ipHash = await hashIp(request, env);
       const now = Date.now();
 
-      const recent = await env.DB.prepare(
+      const recent = await env.Gblog.prepare(
         'SELECT COUNT(*) AS n FROM comments WHERE ip_hash = ? AND created_at > ?',
       )
         .bind(ipHash, now - RATE_WINDOW_MS)
         .first();
       if ((recent?.n || 0) >= 1) return json({ error: '发言太快了，30 秒后再试' }, 429);
 
-      const info = await env.DB.prepare(
+      const info = await env.Gblog.prepare(
         'INSERT INTO comments (path, name, content, created_at, ip_hash, hidden) VALUES (?, ?, ?, ?, ?, 0)',
       )
         .bind(path, name, content, now, ipHash)

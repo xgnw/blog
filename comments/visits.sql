@@ -1,5 +1,5 @@
 -- 访问统计表（functions/api/visit.js 用）
--- 执行：npx wrangler d1 execute halo-comments --remote --file comments/visits.sql
+-- 执行：npx wrangler d1 execute Gblog --remote --file comments/visits.sql
 
 -- 每个路径的累计访问数
 CREATE TABLE IF NOT EXISTS visits (

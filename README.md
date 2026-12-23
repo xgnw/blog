@@ -134,21 +134,22 @@ taxonomy:
 | 构建环境变量 | `NODE_VERSION=20`（已在项目里设好，无需手工加） |
 | 兼容日期 | `compatibility_date = "2026-01-01"` |
 | Pages Functions | `functions/api/comments.js`、`functions/api/visit.js` |
-| D1 数据库 | `halo-comments`（`c13fce63-90bb-4b4f-b50e-0ed64c117e07`），binding `DB` |
+| D1 数据库 | `Gblog`（`72c39686-5340-48ac-8a06-c480c913aea3`），binding `Gblog`（旧库 `halo-comments` 保留作冷备份，不再被项目引用） |
 | 缓存 / 安全头 | `public/_headers` → `dist/_headers` |
 | 旧链接重定向 | `public/_redirects` → `/archives/:name` 301 到 `/posts/:name/` |
 | 404 | `dist/404.html`（由 `theme/templates/404.html` 构建，与其他页同一套页脚） |
 
 **迁移进度（2026-12-23）**
 
-- 已完成：项目 `xgnw-blog` 已创建并连上 `github.com/xgnw/blog`；`NODE_VERSION=20`、D1 `DB` 绑定已写入；Git 构建已跑通（deployment `5a4be0c3`），`https://xgnw-blog.pages.dev` 内容、`/api/comments`、`/api/visit` 全部正常，历史评论与访问数随 D1 一起沿用。
+- 已完成：项目 `xgnw-blog` 已创建并连上 `github.com/xgnw/blog`；`NODE_VERSION=20`、D1 `Gblog` 绑定已写入；Git 构建已跑通（deployment `5a4be0c3`），`https://xgnw-blog.pages.dev` 内容、`/api/comments`、`/api/visit` 全部正常，历史评论与访问数随 D1 一起沿用。
+- 已完成（同日晚）：D1 从 `halo-comments` 迁到新建的 `Gblog`（`72c39686-5340-48ac-8a06-c480c913aea3`）——表结构按 `comments/schema.sql`、`comments/visits.sql` 重建，`comments` / `visits` / `visit_log` 三张表数据全量复制，绑定名同步改成 `Gblog`（代码 `env.Gblog`、`wrangler.toml`、面板绑定一致），旧库保留作冷备份。
 - 待完成：DNS 两条记录（见下面第 4 步和第「旧站迁移」第 1 步）。`blog` 已挂在 `xgnw-blog` 上、`old` 已挂在 `halo-theme-github-static` 上，都在等 DNS 指过来；`a.432600.xyz` 暂时仍绑在旧项目，等 `old` 通后再摘。
 
 ### 首次接入：新建项目并连仓库
 
 1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，授权 GitHub 后选 `xgnw/blog`。
 2. 构建设置：Framework preset 选 **None**，Build command 填 `npm run build`，Build output directory 填 `dist`，环境变量加一条 `NODE_VERSION=20`（本项目已加好）。
-3. **Settings → Functions → D1 database bindings**：Variable name 填 `DB`，选 `halo-comments`。**Git 构建只认面板里的绑定**，`wrangler.toml` 里的 `[[d1_databases]]` 只在下面「wrangler 直传」时生效；不绑的话评论和访问统计都会报错。
+3. **Settings → Functions → D1 database bindings**：Variable name 填 `Gblog`，选 `Gblog`（变量名和库名一致；代码里读的是 `env.Gblog`）。**Git 构建只认面板里的绑定**，`wrangler.toml` 里的 `[[d1_databases]]` 只在下面「wrangler 直传」时生效；不绑的话评论和访问统计都会报错。
 4. **Custom domains** → Set up a custom domain → `blog.432600.xyz`。若 `432600.xyz` 的 DNS 也在 Cloudflare：加一条 `CNAME  blog  →  xgnw-blog.pages.dev`（开橙色云）。**注意**：如果 `blog` 这个主机名以前给别的应用用过（DNS 里已有 `blog` 记录、指向别处），Cloudflare 不会自动改它，必须把那条旧记录的内容改成 `xgnw-blog.pages.dev`，否则域名一直停在 pending、打开的还是旧应用。
 5. 首次构建成功后，wrangler 直传方式依然可用（`wrangler.toml` 里的 `name` / D1 已按新项目名写好）。
 
@@ -233,10 +234,10 @@ npx vercel deploy --prod
 
 ```bash
 # 1. 建库（记下返回的 database_id，填进根目录 wrangler.toml 的 [[d1_databases]]）
-npx wrangler d1 create halo-comments
+npx wrangler d1 create Gblog
 
 # 2. 建表
-npx wrangler d1 execute halo-comments --remote --file comments/schema.sql
+npx wrangler d1 execute Gblog --remote --file comments/schema.sql
 ```
 
 之后部署要带上 Functions，用**不带目录参数**的命令（它读 `wrangler.toml` 的 `pages_build_output_dir` 并把 `functions/` 一起打包）：
@@ -251,7 +252,7 @@ npx wrangler pages deploy --branch main
 防护是轻量级的：昵称 1–24 字、内容 1–1000 字、同一 IP 30 秒只能发一条、蜜罐字段拦机器人；没有登录和审核后台，`comments` 表里有 `hidden` 字段，想删某条直接：
 
 ```bash
-npx wrangler d1 execute halo-comments --remote --command "UPDATE comments SET hidden = 1 WHERE id = 12"
+npx wrangler d1 execute Gblog --remote --command "UPDATE comments SET hidden = 1 WHERE id = 12"
 ```
 
 ### 想换成 giscus
@@ -276,7 +277,7 @@ npx wrangler d1 execute halo-comments --remote --command "UPDATE comments SET hi
 直接查线上数据：
 
 ```bash
-npx wrangler d1 execute halo-comments --remote --command "SELECT path, count FROM visits ORDER BY count DESC"
+npx wrangler d1 execute Gblog --remote --command "SELECT path, count FROM visits ORDER BY count DESC"
 ```
 
 ## 改主题样式 / 脚本
@@ -371,5 +372,5 @@ npx wrangler pages deploy dist --branch main
 > 备份包只含代码与构建产物，**不含 D1 里的评论和访问数据**。要一起备份线上数据，导出：
 
 ```bash
-npx wrangler d1 export halo-comments --remote --output halo-comments-backup.sql
+npx wrangler d1 export Gblog --remote --output Gblog-backup.sql
 ```

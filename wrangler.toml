@@ -8,6 +8,6 @@ compatibility_date = "2026-01-01"
 
 # 评论接口（functions/api/comments.js）用的 D1 数据库
 [[d1_databases]]
-binding = "DB"
-database_name = "halo-comments"
-database_id = "c13fce63-90bb-4b4f-b50e-0ed64c117e07"
+binding = "Gblog"
+database_name = "Gblog"
+database_id = "72c39686-5340-48ac-8a06-c480c913aea3"

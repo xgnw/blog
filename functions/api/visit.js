@@ -57,13 +57,13 @@ const queryPathsFrom = (url) =>
     .filter((item) => PATH_RE.test(item));
 
 async function readCounts(env, paths) {
-  const totalRow = await env.DB.prepare('SELECT COALESCE(SUM(count), 0) AS total FROM visits').first();
+  const totalRow = await env.Gblog.prepare('SELECT COALESCE(SUM(count), 0) AS total FROM visits').first();
   const result = { total: Number(totalRow?.total || 0), paths: {} };
 
   if (Array.isArray(paths) && paths.length) {
     const list = [...new Set(paths)].slice(0, MAX_QUERY_PATHS);
     const placeholders = list.map(() => '?').join(',');
-    const { results } = await env.DB.prepare(
+    const { results } = await env.Gblog.prepare(
       `SELECT path, count FROM visits WHERE path IN (${placeholders})`,
     )
       .bind(...list)
@@ -98,7 +98,7 @@ export async function onRequest(context) {
       const ipHash = await hashIp(request, env);
       const now = Date.now();
 
-      const log = await env.DB.prepare(
+      const log = await env.Gblog.prepare(
         'INSERT OR IGNORE INTO visit_log (day, path, ip_hash) VALUES (?, ?, ?)',
       )
         .bind(day, path, ipHash)
@@ -106,7 +106,7 @@ export async function onRequest(context) {
 
       const counted = Number(log?.meta?.changes || 0) > 0;
       if (counted) {
-        await env.DB.prepare(
+        await env.Gblog.prepare(
           `INSERT INTO visits (path, count, updated_at) VALUES (?, 1, ?)
            ON CONFLICT(path) DO UPDATE SET count = count + 1, updated_at = excluded.updated_at`,
         )
