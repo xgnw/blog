@@ -2336,10 +2336,80 @@ setupRepositoryFilters();
 setupSearch();
 setupSidebarTags();
 setupSidebarCategories();
+setupLocationSignage();
 setupTaxonomyPage();
 setupLoveCounter();
 setupBackToTop();
 setupPageScrollButtons();
+
+function setupLocationSignage() {
+  const root = document.querySelector<HTMLElement>("[data-location-signage]");
+  if (!root) return;
+  const dataNode = root.querySelector<HTMLScriptElement>("[data-location-data]");
+  if (!dataNode) return;
+
+  type Location = { text?: string; name?: string; sub?: string; url?: string; avatar?: string };
+  let list: Location[] = [];
+  try {
+    list = JSON.parse(dataNode.textContent || "[]") as Location[];
+  } catch {
+    return;
+  }
+  if (!Array.isArray(list) || !list.length) return;
+  dataNode.remove();
+
+  const textNode = root.querySelector<HTMLElement>("[data-loc-text]");
+  const nameNode = root.querySelector<HTMLElement>("[data-loc-name]");
+  const subNode = root.querySelector<HTMLElement>("[data-loc-sub]");
+  const linkNode = root.querySelector<HTMLAnchorElement>("[data-loc-link]");
+  const avatarNode = root.querySelector<HTMLImageElement>("[data-loc-avatar]");
+  const prevButton = root.querySelector<HTMLElement>("[data-loc-prev]");
+  const nextButton = root.querySelector<HTMLElement>("[data-loc-next]");
+
+  let index = 0;
+  const render = () => {
+    const item = list[index] ?? list[0];
+    if (textNode) textNode.textContent = item.text || "";
+    if (nameNode) nameNode.textContent = item.name || "";
+    if (subNode) {
+      subNode.textContent = item.sub || "";
+      subNode.hidden = !item.sub;
+    }
+    if (avatarNode) {
+      if (item.avatar) {
+        avatarNode.src = item.avatar;
+        avatarNode.hidden = false;
+      } else {
+        avatarNode.removeAttribute("src");
+        avatarNode.hidden = true;
+      }
+    }
+    if (linkNode) {
+      if (item.url) {
+        linkNode.href = item.url;
+        linkNode.classList.remove("is-static");
+        linkNode.setAttribute("target", "_blank");
+        linkNode.setAttribute("rel", "noopener");
+      } else {
+        linkNode.removeAttribute("href");
+        linkNode.removeAttribute("target");
+        linkNode.classList.add("is-static");
+      }
+    }
+    root.dataset.locIndex = String(index);
+  };
+
+  prevButton?.addEventListener("click", () => {
+    index = (index - 1 + list.length) % list.length;
+    render();
+  });
+  nextButton?.addEventListener("click", () => {
+    index = (index + 1) % list.length;
+    render();
+  });
+
+  render();
+}
 
 function setupMobileMenu() {
   const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");

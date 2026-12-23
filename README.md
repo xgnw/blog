@@ -278,6 +278,9 @@ npx wrangler d1 execute halo-comments --remote --command "SELECT path, count FRO
 - 改完执行 `npm run build`；`node tools/check.mjs` 会提示模板里是否有没被渲染掉的 `th:`、`{{}}`、`<halo:`。
 - 需要新的 Halo 标签支持时，改 `tools/render.mjs` 与 `tools/expr.mjs`，两者都是纯字符串/DOM 处理，不依赖 cheerio 之外的运行时。
 
+### 侧栏站点路牌
+
+`theme/templates/partials/layout.html` 的 `.sidebar-more` 里第一块是站点路牌（`.sidebar-locnav`），站点列表写在同段的 `<script type="application/json" data-location-data>` 中，字段：`text` 牌头 / `name` 站点名 / `sub` 副标题 / `url` 链接 / `avatar` 头像。切换逻辑是 `theme/js/main.ts` 里的 `setupLocationSignage()`，样式在 `theme/css/main.css` 的 `.sidebar-locnav` 段。
 ## 配套的 Hexo / Hugo 主题
 
 同一套界面和功能已经移植成两个能独立使用的主题，**各自单独一个仓库**，不在本仓库内：

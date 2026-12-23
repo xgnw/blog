@@ -5511,3 +5511,160 @@ body::-webkit-scrollbar {
     padding-left: 24px;
   }
 }
+
+/* 站点路牌（sidebar-locnav）：左侧栏微动卡片，西/东循环切换站点 */
+:root {
+  --locnav-head-bg: #0969da;
+  --locnav-hover-bg: rgb(9 105 218 / 0.08);
+}
+
+html[data-color-scheme="dark"] body {
+  --locnav-head-bg: #1f6feb;
+  --locnav-hover-bg: rgb(68 147 248 / 0.14);
+}
+
+.sidebar-locnav {
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--canvas);
+  box-shadow: 0 1px 0 rgb(31 35 40 / 0.04);
+  animation: locnav-fade-in 0.5s ease both;
+}
+
+.locnav-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 10px 12px;
+  background: var(--locnav-head-bg);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  transition: letter-spacing 0.35s ease;
+}
+
+.sidebar-locnav:hover .locnav-head {
+  letter-spacing: 0.2em;
+}
+
+.locnav-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px 6px;
+}
+
+.locnav-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.locnav-dir:hover,
+.locnav-dir:focus-visible {
+  background: var(--locnav-hover-bg);
+  color: var(--accent);
+}
+
+.locnav-dir span {
+  font-size: 9px;
+  transition: transform 0.2s ease;
+}
+
+.locnav-dir-prev:hover span {
+  transform: translateX(-3px);
+}
+
+.locnav-dir-next:hover span {
+  transform: translateX(3px);
+}
+
+.locnav-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.locnav-center.is-static {
+  cursor: default;
+}
+
+.locnav-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.locnav-center-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.locnav-name {
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.locnav-sub {
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-subtle);
+  font-size: 11px;
+}
+
+@keyframes locnav-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-locnav {
+    animation: none;
+  }
+
+  .locnav-head,
+  .locnav-dir span {
+    transition: none;
+  }
+}
