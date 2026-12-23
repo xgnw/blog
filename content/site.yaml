@@ -238,11 +238,27 @@ taxonomy:
     - name: 使用说明
       slug: guide
       description: 这个静态博客怎么写文章、怎么部署
+    - name: 前端笔记
+      slug: frontend
+      description: HTML、CSS、JavaScript 与前端学习路线
+    - name: 生活随笔
+      slug: life
+      description: 与代码无关的阅读、思考和生活记录
   tags:
     - name: Halo
       color: '#0969da'
     - name: 静态站点
       color: '#1a7f37'
+    - name: HTML
+      color: '#e34c26'
+    - name: 前端
+      color: '#f1e05a'
+    - name: 微信
+      color: '#07c160'
+    - name: Waline
+      color: '#4dabf7'
+    - name: 人生
+      color: '#a475f9'
 
 pagination:
   pageSize: 10
