@@ -4481,6 +4481,73 @@ article {
   font-weight: 600;
 }
 
+/* 顶栏工具按钮一律不参与挤压：搜索、天气、时间、主题按钮各自保持 32px 见方，
+   否则窗口一窄就会被压成「一条缝」，图标贴着边框像坏掉一样。 */
+.search-box,
+.weather-widget,
+.header-clock,
+.header-actions,
+.menu-toggle {
+  flex: 0 0 auto;
+}
+
+/* 笔记本常见的 1240–1440：先收紧导航密度，把每个菜单项左右各让出 2px、间隙归零 */
+@media (max-width: 1440px) {
+  .profile-tabs {
+    gap: 0;
+  }
+
+  .profile-tabs a {
+    gap: 7px;
+    padding: 0 10px;
+  }
+}
+
+/* 再窄一点：时间胶囊和系统任务栏的时间重复，先让位给导航文字，避免菜单被切掉半截 */
+@media (max-width: 1320px) {
+  .header-clock {
+    display: none;
+  }
+
+  .profile-tabs a {
+    padding: 0 9px;
+  }
+}
+
+/* 1120 以下：天气也让位，导航仍保持「图标 + 文字」，不会出现只剩半个图标的情况 */
+@media (max-width: 1120px) {
+  .weather-widget {
+    display: none;
+  }
+
+  .profile-tabs a {
+    gap: 6px;
+    padding: 0 8px;
+  }
+}
+
+/* 721–1000（平板、半屏窗口）：文字再放就一定会被切掉半截，改成纯图标，
+   文字保留在 DOM 里供读屏，鼠标悬停有 title 提示。 */
+@media (max-width: 1000px) and (min-width: 721px) {
+  .profile-tabs a {
+    gap: 0;
+    padding: 0 10px;
+  }
+
+  .profile-tabs a > span:not(.counter) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .profile-tabs .counter {
+    display: none;
+  }
+}
+
 @media (max-width: 1360px) {
   .github-shell {
     grid-template-columns: 256px minmax(0, 1fr);

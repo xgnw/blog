@@ -56,7 +56,7 @@
               "
               th:href="@{${item.status.href}}"
               th:target="${item.spec.target?.value}"
-              th:attr="data-menu-href=${item.status.href}"
+              th:attr="data-menu-href=${item.status.href}, title=${item.status.displayName}"
               th:classappend="${(
                 (isHomeMenu and '{{activeHome}}' == 'is-active') or
                 (isPostsMenu and '{{activePosts}}' == 'is-active') or
