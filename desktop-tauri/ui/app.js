@@ -2506,7 +2506,7 @@ const renderSettings = async (box) => {
 
       ${cfgCard(
         "分页",
-        "列表每页条数",
+        "归档列表与首页最新文章都按这个条数",
         cfgInput("每页文章数", "pagination.pageSize", data.pagination?.pageSize ?? 10, {
           type: "num",
         }),

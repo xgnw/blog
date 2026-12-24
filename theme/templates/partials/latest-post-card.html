@@ -1,4 +1,5 @@
-<li class="repo-card" th:each="post, stat : ${posts.items}" th:if="${stat.index < 4}">
+<!-- 首页「最新文章」的条数由 site.yaml 的 pagination.pageSize 决定（build 会按它切好 posts），这里不再写死 4 篇 -->
+<li class="repo-card" th:each="post, stat : ${posts.items}">
   <div class="repo-card-header">
     <h3 class="repo-name">
       <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}">Article title</a>
