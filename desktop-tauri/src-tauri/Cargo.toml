@@ -1,7 +1,7 @@
 [package]
-name = "blog-studio"
+name = "xignew"
 version = "0.1.0"
-description = "博客客户端（Tauri 最小版）"
+description = "星阁 Xignew —— 一个把想法点着、织成页、再发出去的地方"
 edition = "2021"
 rust-version = "1.77"
 

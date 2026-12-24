@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "BlogStudio",
+  "productName": "Xignew",
   "version": "0.1.0",
-  "identifier": "xyz.432600.blogstudio",
+  "identifier": "xyz.432600.xignew",
   "build": {
     "frontendDist": "../ui"
   },
@@ -10,7 +10,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "博客客户端 · Tauri",
+        "title": "星阁 · 一个把想法点着、织成页、再发出去的地方",
         "width": 1200,
         "height": 820,
         "minWidth": 900,

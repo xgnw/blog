@@ -504,10 +504,9 @@ pub fn studio_info() -> Value {
 /* ============================ node / 进程 ============================ */
 
 fn config_json() -> Value {
-    let Some(appdata) = std::env::var_os("APPDATA") else {
+    let Some(p) = crate::config_file() else {
         return json!({});
     };
-    let p = PathBuf::from(appdata).join("BlogStudio").join("config.json");
     fs::read_to_string(p)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
@@ -550,7 +549,7 @@ fn node_exe() -> Result<String, String> {
             }
         }
     }
-    Err("没找到 Node.js。构建/部署/评论都要用它：装一个 LTS（https://nodejs.org/zh-cn/download）后重启客户端，或在 %APPDATA%\\BlogStudio\\config.json 里写 {\"node_path\":\"C:\\\\Program Files\\\\nodejs\\\\node.exe\"}".into())
+    Err("没找到 Node.js。构建/部署/评论都要用它：装一个 LTS（https://nodejs.org/zh-cn/download）后重启星阁，或在 %APPDATA%\\Xignew\\config.json 里写 {\"node_path\":\"C:\\\\Program Files\\\\nodejs\\\\node.exe\"}".into())
 }
 
 fn wrangler_cli() -> Option<PathBuf> {

@@ -1,13 +1,13 @@
-# desktop-tauri —— 博客客户端（Tauri 2 全功能版）
+# 星阁 Xignew —— 博客桌面客户端（Tauri 2）
 
-`../desktop`（Electron 版）保留不动作为参照；这里是同一套界面用 **Tauri 2 + 系统 WebView2** 重做的版本，功能已与 Electron 版对齐，体积只有它的百分之几。
+**星阁 Xignew**：一个把想法点着、织成页、再发出去的地方。`../desktop`（Electron 版）保留不动作为参照；这里是同一套界面用 **Tauri 2 + 系统 WebView2** 重做的版本，功能已与 Electron 版对齐，体积只有它的百分之几。
 
 ## 体积对比
 
 | | Electron 版 `../desktop` | Tauri 版 `desktop-tauri` |
 | --- | --- | --- |
 | 运行时 | 自带 Chromium + Node（`desktop/node_modules` ≈ 343 MB） | 复用 Windows 预装 WebView2，Rust 编译成单个 exe |
-| 单文件 exe | — | **3.38 MB**（`target/release/blog-studio.exe`，`opt-level="s" + lto + strip`） |
+| 单文件 exe | — | **3.38 MB**（`target/release/xignew.exe`，`opt-level="s" + lto + strip`） |
 | 安装后 | 200 MB 以上 | 单 exe 免安装；NSIS 安装包预计 5–10 MB（未实测） |
 
 ## 功能对齐表
@@ -36,7 +36,7 @@
 ```
 desktop-tauri/
 ├─ ui/                        # 渲染层（静态文件，frontendDist 直接指向这里）
-│  ├─ index.html
+│  ├─ index.html             # 界面骨架（品牌区：星 · Xignew）
 │  ├─ style.css
 │  ├─ app.js                  # 与 Electron 版同一份
 │  ├─ bridge.js               # window.api → Tauri invoke / 事件桥
@@ -55,7 +55,7 @@ desktop-tauri/
 
 Tauri 不内嵌 Node，而「构建」「部署」「D1 评论」都要跑 `tools/build.mjs` 和 `wrangler`。程序按下面顺序找 `node.exe`：
 
-1. `%APPDATA%\BlogStudio\config.json` 里的 `node_path`
+1. `%APPDATA%\Xignew\config.json` 里的 `node_path`
 2. 环境变量 `NODE_EXE`
 3. `%ProgramFiles%` / `%ProgramFiles(x86)%` / `%LOCALAPPDATA%` 下的 `nodejs\node.exe`、`Programs\nodejs\node.exe`、nvm 默认位置
 4. `PATH` 里扫一遍
@@ -66,11 +66,11 @@ Tauri 不内嵌 Node，而「构建」「部署」「D1 评论」都要跑 `tool
 { "node_path": "C:\\Program Files\\nodejs\\node.exe" }
 ```
 
-同一个文件里还可以写 `site_root` 指定站点目录。
+同一个文件里还可以写 `site_root` 指定站点目录。旧版留下的 `%APPDATA%\BlogStudio\config.json` 仍会被读取（新目录优先），所以升级不用重新配。
 
 ## 站点目录怎么找
 
-优先级：环境变量 `BLOG_SITE_ROOT` → `%APPDATA%\BlogStudio\config.json` 的 `site_root` → exe 所在目录（必须是含 `content/site.yaml` 的站点根）。开发态从 `src-tauri/target/release/` 往上找仓库根也能命中。
+优先级：环境变量 `BLOG_SITE_ROOT` → `%APPDATA%\Xignew\config.json` 的 `site_root` → exe 所在目录（必须是含 `content/site.yaml` 的站点根）。开发态从 `src-tauri/target/release/` 往上找仓库根也能命中。
 
 ## 开发与构建
 
@@ -78,7 +78,7 @@ Tauri 不内嵌 Node，而「构建」「部署」「D1 评论」都要跑 `tool
 
 ```bash
 cd desktop-tauri/src-tauri
-cargo build --release        # 产物 target/release/blog-studio.exe
+cargo build --release        # 产物 target/release/xignew.exe
 ```
 
 生成 NSIS 安装包：

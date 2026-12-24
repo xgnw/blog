@@ -1,4 +1,4 @@
-// 博客客户端 · Tauri 版
+// 星阁 Xignew —— 一个把想法点着、织成页、再发出去的地方
 // 与 Electron 版对齐：文件/进程/对话框/本地服务在 Rust 里，YAML、菜单、Markdown 解析放在前端 JS。
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(dead_code)]
@@ -17,6 +17,25 @@ fn looks_like_site(p: &Path) -> bool {
     p.join("content").join("site.yaml").exists()
 }
 
+/// 配置目录：新名 %APPDATA%\Xignew，旧版 %APPDATA%\BlogStudio 仍兼容读取
+pub(crate) fn config_dir() -> Option<PathBuf> {
+    std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join("Xignew"))
+}
+
+/// 读配置：优先新目录，读不到再退回旧目录（老用户的 site_root / node_path 不丢）
+pub(crate) fn config_file() -> Option<PathBuf> {
+    let appdata = std::env::var_os("APPDATA")?;
+    let fresh = PathBuf::from(&appdata).join("Xignew").join("config.json");
+    if fresh.exists() {
+        return Some(fresh);
+    }
+    let legacy = PathBuf::from(appdata).join("BlogStudio").join("config.json");
+    if legacy.exists() {
+        return Some(legacy);
+    }
+    Some(fresh)
+}
+
 pub(crate) fn site_root() -> PathBuf {
     // 1) 环境变量
     if let Ok(v) = std::env::var("BLOG_SITE_ROOT") {
@@ -25,9 +44,8 @@ pub(crate) fn site_root() -> PathBuf {
             return p;
         }
     }
-    // 2) %APPDATA%\BlogStudio\config.json
-    if let Some(appdata) = std::env::var_os("APPDATA") {
-        let cfg = PathBuf::from(appdata).join("BlogStudio").join("config.json");
+    // 2) %APPDATA%\Xignew\config.json（兼容旧的 BlogStudio\config.json）
+    if let Some(cfg) = config_file() {
         if let Ok(txt) = fs::read_to_string(&cfg) {
             if let Ok(v) = serde_json::from_str::<serde_json::Value>(&txt) {
                 if let Some(s) = v.get("site_root").and_then(|x| x.as_str()) {
@@ -396,11 +414,17 @@ fn set_site_root(root: String) -> Result<(), String> {
     if !looks_like_site(&p) {
         return Err("这个目录里没有 content/site.yaml，不像是站点根目录".into());
     }
-    let cfg_dir = std::env::var_os("APPDATA")
-        .map(|d| PathBuf::from(d).join("BlogStudio"))
-        .ok_or("拿不到 APPDATA")?;
+    let cfg_dir = config_dir().ok_or("拿不到 APPDATA")?;
     fs::create_dir_all(&cfg_dir).map_err(|e| e.to_string())?;
-    let body = serde_json::json!({ "site_root": p.to_string_lossy() });
+    // 只改 site_root，已有的 node_path 等键保留
+    let mut body = config_file()
+        .and_then(|p| fs::read_to_string(p).ok())
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .unwrap_or_else(|| serde_json::json!({}));
+    if !body.is_object() {
+        body = serde_json::json!({});
+    }
+    body["site_root"] = serde_json::Value::String(p.to_string_lossy().to_string());
     fs::write(cfg_dir.join("config.json"), body.to_string()).map_err(|e| e.to_string())?;
     Ok(())
 }
