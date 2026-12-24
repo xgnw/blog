@@ -358,6 +358,8 @@ theme:
 
 **构建报“找不到 include 文件”**：`<include src="...">` 会在当前目录、`theme/templates/`、`theme/templates/partials/` 三级里找，检查文件名是否拼错。
 
+**构建报 `ENOTEMPTY: directory not empty, rmdir ...dist\tags`**：不是模板问题，是 Windows 上有进程占着 `dist` 里的文件（杀毒软件扫描、资源管理器缩略图预览、客户端自带的预览服务、或者同时点了两次构建），导致递归删除失败。`tools/build.mjs` 的 `cleanDir()` 已经处理：先带退避重试三次，仍不行就把目录改名为 `dist.stale-<时间戳>` 再照常构建（`.gitignore` 已忽略这类目录），控制台会打一行 `⚠️ 输出目录有文件被占用`。如果这行警告反复出现，关掉预览窗口或资源管理器里的 `dist` 目录再构建即可。
+
 **页面里出现了没被替换的 `{{xxx}}`**：说明这个参数没在 include 标签上声明，在 `<include>` 上补 `xxx="值"` 即可。
 
 **图片/头像不显示**：放在 `public/` 下的文件用绝对路径引用（`/avatar.svg`），外部图片直接用完整 URL。
