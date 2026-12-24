@@ -87,9 +87,9 @@ theme:
     accent_color: "#0969da"
     weather_enabled: true
     header_clock_enabled: true
-    music_player_enabled: true
+    music_player_enabled: false
     music_playlist_id: ""
-    archive_cover_enabled: true
+    archive_cover_enabled: false
     weather_location: 武汉
     weather_auto_location: true
 
@@ -143,7 +143,7 @@ theme:
 
   business:
     # 服务页 /services/，关掉后不再构建这一页
-    enabled: true
+    enabled: false
     title: ""
     intro: ""
     # 服务卡片，增删改都在这个列表里；deliverables 用 \n 分隔的多行文字
@@ -292,7 +292,7 @@ taxonomy:
       color: '#a475f9'
 
 pagination:
-  pageSize: 20
+  pageSize: 10
 
 # 评论：默认用自带的（Cloudflare Pages Functions + D1，同域 /api/comments）。
 # 想换成 giscus：provider 改成 giscus，补全下面 4 个参数即可。
