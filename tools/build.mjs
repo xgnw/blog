@@ -169,22 +169,47 @@ const escapeXml = (value) =>
 const MONTHS_SHORT = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-function formatDate(input, pattern = 'yyyy-MM-dd') {
+// 统一按站点时区（北京时间）取年月日时分秒，
+// 避免在 UTC 构建机（Cloudflare Pages）上把「晚上发的文章」算成前一天。
+const SITE_TIME_ZONE = 'Asia/Shanghai';
+const sitePartsFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: SITE_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
+function siteParts(input) {
   const date = input instanceof Date ? input : new Date(input);
-  if (Number.isNaN(date.getTime())) return '';
+  if (Number.isNaN(date.getTime())) return undefined;
+  const parts = {};
+  for (const part of sitePartsFormatter.formatToParts(date)) {
+    if (part.type !== 'literal') parts[part.type] = Number(part.value);
+  }
+  if (parts.hour === 24) parts.hour = 0;
+  return parts;
+}
+
+function formatDate(input, pattern = 'yyyy-MM-dd') {
+  const date = siteParts(input);
+  if (!date) return '';
   const pad = (n) => String(n).padStart(2, '0');
   return pattern
-    .replace(/yyyy/g, String(date.getFullYear()))
-    .replace(/yy/g, String(date.getFullYear()).slice(2))
-    .replace(/MMMM/g, MONTHS_EN[date.getMonth()])
-    .replace(/MMM/g, MONTHS_SHORT[date.getMonth()])
-    .replace(/MM/g, pad(date.getMonth() + 1))
-    .replace(/\bM\b/g, String(date.getMonth() + 1))
-    .replace(/dd/g, pad(date.getDate()))
-    .replace(/\bd\b/g, String(date.getDate()))
-    .replace(/HH/g, pad(date.getHours()))
-    .replace(/mm/g, pad(date.getMinutes()))
-    .replace(/ss/g, pad(date.getSeconds()));
+    .replace(/yyyy/g, String(date.year))
+    .replace(/yy/g, String(date.year).slice(2))
+    .replace(/MMMM/g, MONTHS_EN[date.month - 1])
+    .replace(/MMM/g, MONTHS_SHORT[date.month - 1])
+    .replace(/MM/g, pad(date.month))
+    .replace(/\bM\b/g, String(date.month))
+    .replace(/dd/g, pad(date.day))
+    .replace(/\bd\b/g, String(date.day))
+    .replace(/HH/g, pad(date.hour))
+    .replace(/mm/g, pad(date.minute))
+    .replace(/ss/g, pad(date.second));
 }
 
 /* --------------------------- 表达式工具对象 --------------------------- */
@@ -213,10 +238,10 @@ const createUtilities = () => ({
   },
   '#temporals': {
     createNow: () => new Date(),
-    year: (value) => new Date(value).getFullYear(),
+    year: (value) => siteParts(value)?.year ?? '',
     format: (value, pattern) => formatDate(value, pattern),
-    day: (value) => new Date(value).getDate(),
-    month: (value) => new Date(value).getMonth() + 1,
+    day: (value) => siteParts(value)?.day ?? '',
+    month: (value) => siteParts(value)?.month ?? '',
   },
 });
 
@@ -919,9 +944,10 @@ ${rssItems}
 function groupPostsByMonth(posts) {
   const byYear = new Map();
   for (const post of posts) {
-    const date = new Date(post.spec.publishTime);
-    const year = date.getFullYear();
-    const month = `${year}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    const parts = siteParts(post.spec.publishTime);
+    if (!parts) continue;
+    const year = parts.year;
+    const month = `${year}-${String(parts.month).padStart(2, '0')}`;
     if (!byYear.has(year)) byYear.set(year, new Map());
     const months = byYear.get(year);
     if (!months.has(month)) months.set(month, []);

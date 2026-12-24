@@ -29,10 +29,30 @@ export const slugify = (input) =>
     .replace(/[^\w\u4e00-\u9fa5-]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'item';
 
+// 站点时区：内容里的日期（如「2026-12-21 22:07:39」）都是按北京时间手写的，
+// 不带时区信息时必须按 +08:00 解析，否则在 UTC 机器（如 Cloudflare 构建机）上会被当成 UTC，
+// 导致站点动态整体往后挪一天、当天的内容还会被当成「未来」而不显示。
+const SITE_TZ_OFFSET = '+08:00';
+
+const parseSiteDate = (value) => {
+  if (value instanceof Date) return value;
+  const text = String(value ?? '').trim();
+  if (!text) return undefined;
+
+  // 已带时区（Z / +08:00 / +0800）就按原样解析
+  if (/[zZ]$/.test(text) || /[+-]\d{2}:?\d{2}$/.test(text)) return new Date(text);
+
+  // 纯日期：按当天 00:00（北京时间）
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return new Date(`${text}T00:00:00${SITE_TZ_OFFSET}`);
+
+  // 日期 + 时间：按北京时间解析
+  return new Date(`${text.replace(/\s+/, 'T')}${SITE_TZ_OFFSET}`);
+};
+
 const toIso = (value) => {
   if (!value) return new Date().toISOString();
-  const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString();
+  const date = parseSiteDate(value);
+  return !date || Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString();
 };
 
 const plainText = (html) =>
