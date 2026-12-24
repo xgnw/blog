@@ -2179,15 +2179,23 @@ const renderSettings = async (box) => {
           cfgStatus("在线状态", "theme.basic.status", basic.status),
           cfgInput("侧栏简介", "theme.basic.description", basic.description),
           cfgRow(
-            cfgInput("动态条数", "theme.basic.activity_limit", basic.activity_limit, {
-              type: "num",
-            }),
             cfgCheck("显示统计", "theme.basic.show_stats", basic.show_stats),
-            cfgCheck(
-              "贡献图用英文",
-              "theme.basic.contribution_graph_english",
-              basic.contribution_graph_english,
-            ),
+          ),
+        ].join(""),
+      )}
+
+      ${cfgCard(
+        "站点动态",
+        "首页贡献图下面那栏「站点动态」的分页条数",
+        [
+          cfgInput("每页条数", "theme.basic.activity_limit", basic.activity_limit ?? 6, {
+            type: "num",
+            hint: "可填 1–50；条数越少每页翻得越快，默认 6",
+          }),
+          cfgCheck(
+            "贡献图与动态用英文",
+            "theme.basic.contribution_graph_english",
+            basic.contribution_graph_english,
           ),
         ].join(""),
       )}
