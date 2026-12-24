@@ -667,6 +667,7 @@ fn main() {
             studio::data_write,
             studio::task_build,
             studio::task_deploy,
+            studio::task_upload,
             studio::task_kill,
             studio::preview_start,
             studio::preview_stop,

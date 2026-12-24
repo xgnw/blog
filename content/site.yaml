@@ -292,7 +292,7 @@ taxonomy:
       color: '#a475f9'
 
 pagination:
-  pageSize: 10
+  pageSize: 20
 
 # 评论：默认用自带的（Cloudflare Pages Functions + D1，同域 /api/comments）。
 # 想换成 giscus：provider 改成 giscus，补全下面 4 个参数即可。

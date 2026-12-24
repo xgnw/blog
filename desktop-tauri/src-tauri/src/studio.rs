@@ -710,14 +710,24 @@ pub fn task_build(app: AppHandle) -> Result<i32, String> {
     spawn_task(app, "build", &node, vec!["tools/build.mjs".into()], root)
 }
 
+/// 发布 = 把工作区改动提交并推送到 GitHub（站点从 xgnw/blog 部署）。
 #[tauri::command]
 pub fn task_deploy(app: AppHandle) -> Result<i32, String> {
+    let root = site_root();
+    let node = node_exe()?;
+    spawn_task(app, "deploy", &node, vec!["tools/deploy.mjs".into()], root)
+}
+
+/// 直传：跳过 git，直接把 dist/ 用 wrangler 传到 Cloudflare Pages。
+/// 只在 Pages 项目没连仓库、或者想立刻上线时用。
+#[tauri::command]
+pub fn task_upload(app: AppHandle) -> Result<i32, String> {
     let root = site_root();
     let node = node_exe()?;
     match wrangler_cli() {
         Some(cli) => spawn_task(
             app,
-            "deploy",
+            "upload",
             &node,
             vec![
                 cli.to_string_lossy().to_string(),

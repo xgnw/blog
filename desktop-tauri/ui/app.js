@@ -1639,30 +1639,36 @@ const renderDeploy = (box) => {
       <p class="deploy-intro">
         构建：把 <code>content/</code> 和 <code>theme/</code> 渲染成 <code>dist/</code>，约 2 秒，不联网。<br />
         本地预览：在本机起一个静态服务并用浏览器打开，改完样式先在这里看，不影响线上。<br />
-        部署：把 <code>dist/</code> 上传到 Cloudflare Pages 的生产分支，线上大约 1 分钟后更新。
+        推送：把工作区改动提交并推送到 <code>github.com/xgnw/blog</code>，线上从仓库构建，推送完等构建跑完就上线。<br />
+        直接上传：不走 git，把 <code>dist/</code> 直接传到 Cloudflare Pages 生产分支，只用来应急或仓库还没接 Pages 时。
       </p>
       <div class="deploy-actions">
-        <button class="btn btn-primary" id="btn-build" data-task-action>构建站点</button>
+        <button class="btn" id="btn-build" data-task-action>构建站点</button>
         <button class="btn" id="btn-preview" data-task-action>本地预览</button>
-        <button class="btn" id="btn-deploy" data-task-action>部署到 Cloudflare</button>
+        <button class="btn btn-primary" id="btn-deploy" data-task-action>推送到 GitHub</button>
+        <button class="btn btn-ghost" id="btn-upload" data-task-action title="不走 git，直接把 dist/ 传到 Cloudflare Pages">直接上传</button>
         <span class="deploy-spacer"></span>
-        <button class="btn btn-danger" id="btn-stop" title="只在构建或部署进行中可用"${running ? "" : " disabled"}>中止</button>
+        <button class="btn btn-danger" id="btn-stop" title="只在任务进行中可用"${running ? "" : " disabled"}>中止</button>
         <span class="status-pill${running ? " is-busy" : ""}" id="task-status">${running ? "正在执行…" : "空闲"}</span>
       </div>
       <div class="deploy-console-card">
         <div class="console-head">
-          <span>构建日志</span>
+          <span>运行日志</span>
           <button class="btn btn-ghost btn-sm" id="btn-clear-log"${running ? " disabled" : ""}>清空</button>
         </div>
-        <div class="console" id="console">${esc(state.task.log) || '<span class="console-empty">还没有构建记录，点上面的「构建站点」开始。</span>'}</div>
+        <div class="console" id="console">${esc(state.task.log) || '<span class="console-empty">还没有运行记录，点上面任意一个按钮开始。</span>'}</div>
       </div>
       <p class="deploy-preview-hint" id="preview-hint" hidden></p>
     </div>`;
 
   $("#btn-build").addEventListener("click", () => startTask("build"));
   $("#btn-deploy").addEventListener("click", () => {
-    if (!confirm("会把 dist 发布到 Cloudflare Pages 的 main 分支（生产环境），继续？")) return;
+    if (!confirm("会把工作区改动提交并推送到 github.com/xgnw/blog，继续？")) return;
     startTask("deploy");
+  });
+  $("#btn-upload").addEventListener("click", () => {
+    if (!confirm("会把现在 dist/ 里的内容直接传到 Cloudflare Pages 生产分支（跳过 git），继续？")) return;
+    startTask("upload");
   });
   $("#btn-stop").addEventListener("click", async () => {
     if (!state.task.id) return;
@@ -1671,7 +1677,7 @@ const renderDeploy = (box) => {
   $("#btn-clear-log").addEventListener("click", () => {
     if (state.task.running) return;
     state.task.log = "";
-    $("#console").innerHTML = '<span class="console-empty">还没有构建记录，点上面的「构建站点」开始。</span>';
+    $("#console").innerHTML = '<span class="console-empty">还没有运行记录，点上面任意一个按钮开始。</span>';
   });
   $("#btn-preview").addEventListener("click", async () => {
     try {
@@ -1689,24 +1695,31 @@ const renderDeploy = (box) => {
   setTaskButtons(running);
 };
 
+/** 三类任务各自的说法，省得每处都写一遍三元表达式 */
+const TASK_META = {
+  build: { verb: "构建", busy: "正在构建…", ok: "构建成功", fail: "构建失败" },
+  deploy: { verb: "推送", busy: "正在推送到 GitHub…", ok: "已推送到 GitHub", fail: "推送失败" },
+  upload: { verb: "上传", busy: "正在直传到 Cloudflare…", ok: "直传完成", fail: "直传失败" },
+};
+
 const startTask = async (kind) => {
   if (state.task.running) {
     toast("还有任务在跑", true);
     return;
   }
+  const meta = TASK_META[kind] || TASK_META.build;
   state.task.log = "";
   $("#console").textContent = "";
-  setStatus(kind === "build" ? "正在构建…" : "正在部署…", "busy");
-  const verb = kind === "build" ? "构建" : "部署";
+  setStatus(meta.busy, "busy");
   state.task.running = true;
   setTaskButtons(true);
   let code = -1;
   let failure = "";
   try {
-    code = kind === "build" ? await ipcApi.tasks.build() : await ipcApi.tasks.deploy();
+    code = await ipcApi.tasks[kind]();
   } catch (error) {
-    // 任务没跑起来（例如找不到 Node、没有 wrangler）：后端会 reject，这里必须自己收尾，
-    // 否则界面会一直停在「正在构建…」并且按钮全灰。
+    // 任务没跑起来（例如找不到 Node/git、没有 wrangler）：后端会 reject，这里必须自己收尾，
+    // 否则界面会一直停在「正在执行…」并且按钮全灰。
     failure = (error && (error.message || error.toString())) || "未知错误";
   } finally {
     state.task.running = false;
@@ -1714,21 +1727,23 @@ const startTask = async (kind) => {
     state.task.id = null;
   }
   if (!failure && code === 0) {
-    setStatus(kind === "build" ? "构建成功" : "部署成功", "ok");
+    setStatus(meta.ok, "ok");
     try {
       state.info = await ipcApi.info();
     } catch {
       /* 信息刷新失败不影响结论 */
     }
-    if (kind === "deploy" && state.info && state.info.siteUrl) {
-      appendLog(`\n✅ 已发布到线上：${state.info.siteUrl}\n`);
+    if (kind === "deploy") {
+      appendLog("\n✅ 已经推送到 GitHub，等 Cloudflare 那边构建完成（通常 1 分钟左右）就上线了\n");
+    } else if (kind === "upload" && state.info && state.info.siteUrl) {
+      appendLog(`\n✅ 已直接发布到线上：${state.info.siteUrl}\n`);
     }
   } else if (failure) {
-    setStatus(`${verb}没跑起来`, "err");
-    appendLog(`\n❌ ${verb}没能启动：${failure}\n`);
+    setStatus(`${meta.verb}没跑起来`, "err");
+    appendLog(`\n❌ ${meta.verb}没能启动：${failure}\n`);
   } else {
-    setStatus(kind === "build" ? "构建失败" : "部署失败", "err");
-    appendLog(`\n❌ ${verb}失败（退出码 ${code}），看上面的错误信息\n`);
+    setStatus(meta.fail, "err");
+    appendLog(`\n❌ ${meta.verb}失败（退出码 ${code}），看上面的错误信息\n`);
   }
 };
 

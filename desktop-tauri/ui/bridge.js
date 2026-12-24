@@ -212,6 +212,7 @@
     tasks: {
       build: () => invoke("task_build"),
       deploy: () => invoke("task_deploy"),
+      upload: () => invoke("task_upload"),
       kill: (id) => invoke("task_kill", { id }),
       onStart: (fn) => listen("task-start", (ev) => fn(ev.payload)),
       onLog: (fn) => listen("task-log", (ev) => fn(ev.payload)),
