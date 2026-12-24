@@ -1639,14 +1639,12 @@ const renderDeploy = (box) => {
       <p class="deploy-intro">
         构建：把 <code>content/</code> 和 <code>theme/</code> 渲染成 <code>dist/</code>，约 2 秒，不联网。<br />
         本地预览：在本机起一个静态服务并用浏览器打开，改完样式先在这里看，不影响线上。<br />
-        推送：把工作区改动提交并推送到 <code>github.com/xgnw/blog</code>，线上从仓库构建，推送完等构建跑完就上线。<br />
-        直接上传：不走 git，把 <code>dist/</code> 直接传到 Cloudflare Pages 生产分支，只用来应急或仓库还没接 Pages 时。
+        推送：把工作区改动提交并推送到 <code>github.com/xgnw/blog</code>，线上从仓库构建，推送完等构建跑完就上线。
       </p>
       <div class="deploy-actions">
         <button class="btn" id="btn-build" data-task-action>构建站点</button>
         <button class="btn" id="btn-preview" data-task-action>本地预览</button>
         <button class="btn btn-primary" id="btn-deploy" data-task-action>推送到 GitHub</button>
-        <button class="btn btn-ghost" id="btn-upload" data-task-action title="不走 git，直接把 dist/ 传到 Cloudflare Pages">直接上传</button>
         <span class="deploy-spacer"></span>
         <button class="btn btn-danger" id="btn-stop" title="只在任务进行中可用"${running ? "" : " disabled"}>中止</button>
         <span class="status-pill${running ? " is-busy" : ""}" id="task-status">${running ? "正在执行…" : "空闲"}</span>
@@ -1665,10 +1663,6 @@ const renderDeploy = (box) => {
   $("#btn-deploy").addEventListener("click", () => {
     if (!confirm("会把工作区改动提交并推送到 github.com/xgnw/blog，继续？")) return;
     startTask("deploy");
-  });
-  $("#btn-upload").addEventListener("click", () => {
-    if (!confirm("会把现在 dist/ 里的内容直接传到 Cloudflare Pages 生产分支（跳过 git），继续？")) return;
-    startTask("upload");
   });
   $("#btn-stop").addEventListener("click", async () => {
     if (!state.task.id) return;
@@ -1699,7 +1693,6 @@ const renderDeploy = (box) => {
 const TASK_META = {
   build: { verb: "构建", busy: "正在构建…", ok: "构建成功", fail: "构建失败" },
   deploy: { verb: "推送", busy: "正在推送到 GitHub…", ok: "已推送到 GitHub", fail: "推送失败" },
-  upload: { verb: "上传", busy: "正在直传到 Cloudflare…", ok: "直传完成", fail: "直传失败" },
 };
 
 const startTask = async (kind) => {
@@ -1735,8 +1728,6 @@ const startTask = async (kind) => {
     }
     if (kind === "deploy") {
       appendLog("\n✅ 已经推送到 GitHub，等 Cloudflare 那边构建完成（通常 1 分钟左右）就上线了\n");
-    } else if (kind === "upload" && state.info && state.info.siteUrl) {
-      appendLog(`\n✅ 已直接发布到线上：${state.info.siteUrl}\n`);
     }
   } else if (failure) {
     setStatus(`${meta.verb}没跑起来`, "err");
