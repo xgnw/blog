@@ -1412,14 +1412,3 @@ textarea {
   flex: 1 1 220px;
 }
 
-/* 侧栏「网站页面」：与顶部菜单一一对应的页面入口 */
-.nav-sub {
-  padding-left: 22px;
-  font-size: 12.5px;
-}
-
-.nav-hint {
-  margin: 2px 10px 6px;
-  color: var(--fg-subtle);
-  font-size: 12px;
-}

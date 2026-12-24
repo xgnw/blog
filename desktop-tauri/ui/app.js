@@ -187,7 +187,6 @@ const bindTopbar = () => {
       }
       state.menu = list;
       state.menuDraft = list.map((entry) => ({ ...entry }));
-      renderPageNav();
       updateCounts();
       render();
       toast(`已保存 ${list.length} 项菜单，记得去构建部署`);
@@ -248,7 +247,6 @@ const render = () => {
 const reloadCurrentKind = async (kind) => {
   if (kind === "page") state.pages = await ipcApi.pages.list();
   else state.posts = await ipcApi.posts.list();
-  renderPageNav();
   updateCounts();
 };
 
@@ -384,7 +382,6 @@ const openEditor = async (kind, file) => {
   state.showPreview = false;
   render();
   if (kind === "page") {
-    markPageNavActive(navSlug(loaded.data?.slug || file.replace(/\.md$/i, "")));
     const titleEl = $("#view-title");
     if (titleEl && state.view === "pages") titleEl.textContent = `页面 · ${loaded.data?.title || file}`;
   }
@@ -970,55 +967,6 @@ const renderWorks = (box) => {
 /* ------------------------------ 情侣清单 ------------------------------ */
 
 /* ------------------------------ 顶部菜单 ------------------------------ */
-
-const navSlug = (value) => String(value || "").trim().replace(/^\/+/, "").replace(/\/+$/, "");
-
-const pageNavTargets = () =>
-  state.menu
-    .map((entry) => {
-      const slug = navSlug(entry.href);
-      if (!slug || slug.includes("/")) return null;
-      const page = state.pages.find(
-        (item) => navSlug(item.slug || item.file.replace(/\.md$/i, "")) === slug,
-      );
-      return page ? { name: entry.name || page.title || slug, slug, file: page.file } : null;
-    })
-    .filter(Boolean);
-
-const markPageNavActive = (slug) => {
-  $$("#page-nav .nav-item").forEach((btn) =>
-    btn.classList.toggle("is-active", btn.dataset.pageSlug === slug),
-  );
-  const pagesBtn = $('.nav-item[data-view="pages"]');
-  if (pagesBtn) pagesBtn.classList.toggle("is-active", !slug);
-};
-
-const renderPageNav = () => {
-  const box = $("#page-nav");
-  if (!box) return;
-  const targets = pageNavTargets();
-  box.innerHTML = targets.length
-    ? targets
-        .map(
-          (item) =>
-            `<button class="nav-item nav-sub" data-page-nav="${esc(item.file)}" data-page-slug="${esc(item.slug)}">${esc(item.name)}</button>`,
-        )
-        .join("")
-    : '<p class="nav-hint">菜单里还没有可管理的页面</p>';
-  $$("[data-page-nav]", box).forEach((btn) =>
-    btn.addEventListener("click", () => openPageFromNav(btn.dataset.pageNav, btn.dataset.pageSlug)),
-  );
-  if (state.current?.kind === "page") {
-    markPageNavActive(navSlug(state.current.data?.slug || state.current.file.replace(/\.md$/i, "")));
-  }
-};
-
-const openPageFromNav = async (file, slug) => {
-  if (state.current?.dirty && !confirm("当前内容还没保存，确定离开吗？")) return;
-  switchView("pages");
-  await openEditor("page", file);
-  markPageNavActive(slug);
-};
 
 const datasetKey = (attr) => attr.replace(/^data-/, "").replace(/-([a-z])/g, (_, char) => char.toUpperCase());
 
@@ -2687,7 +2635,6 @@ const refreshAll = async () => {
   } catch {
     state.footerOrder = [...FOOTER_DEFAULT_ORDER];
   }
-  renderPageNav();
   updateCounts();
 };
 
