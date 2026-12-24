@@ -133,11 +133,20 @@ taxonomy:
 | 输出目录 | `dist`（`wrangler.toml` → `pages_build_output_dir = "dist"`） |
 | 构建环境变量 | `NODE_VERSION=20`（已在项目里设好，无需手工加） |
 | 兼容日期 | `compatibility_date = "2026-01-01"` |
-| Pages Functions | `functions/api/comments.js`、`functions/api/visit.js` |
+| Pages Functions | `functions/api/comments.js`、`functions/api/visit.js`、`functions/_middleware.js`（`.html` 地址直出） |
 | D1 数据库 | `Gblog`（`72c39686-5340-48ac-8a06-c480c913aea3`），binding `Gblog`（旧库 `halo-comments` 保留作冷备份，不再被项目引用） |
 | 缓存 / 安全头 | `public/_headers` → `dist/_headers` |
 | 旧链接重定向 | `public/_redirects` → `/archives/:name`、`/posts/:name/` 一律 301 到 `/:name.html` |
 | 404 | `dist/404.html`（由 `theme/templates/404.html` 构建，与其他页同一套页脚） |
+
+#### 文章地址为什么能带 `.html`
+
+本站文章地址就是 `/<slug>.html`，但 Cloudflare Pages 默认会把 `/foo.html` **308 重定向**到 `/foo`（它把这叫「美化 URL」）。这个开关在面板里叫 HTML handling，但**通过 API 读写会被静默忽略**（`GET` 项目接口根本不返回该字段，`PATCH` 回 success 也不生效，换新部署同样无效），所以只能从代码层兜住：
+
+- `functions/_middleware.js` 拦截所有以 `.html` 结尾的请求：先直接取静态资源，若 Pages 返回 3xx，就取重定向目标的内容，再以 **200** 原样吐出，浏览器地址栏保持 `xxx.html`。
+- 非 `.html` 请求一律 `next()`，静态资源和 `/api/*` 行为不变，代价只是这些请求多进一层 Functions。
+- 响应头带 `X-Html-Passthrough: 1`，线上自检看到它就知道中间件在工作。
+- 旧地址仍然由 `_redirects` 先 301 到 `/:name.html`，再由中间件 200 直出，所以老链接一步到位、不绕圈。
 
 **迁移进度（2026-12-23）**
 
