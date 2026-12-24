@@ -1,91 +1,69 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>博客客户端 · Tauri</title>
-<link rel="stylesheet" href="style.css" />
-</head>
-<body>
-<header class="topbar">
-  <div class="brand">
-    <span class="logo">博</span>
-    <div>
-      <div class="brand-title">博客客户端 <span class="tag">Tauri 最小版</span></div>
-      <div class="brand-sub" id="rootPath">正在定位站点目录…</div>
+  <head>
+    <meta charset="utf-8" />
+    <title>Halo Static Studio</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">M</span>
+          <div class="brand-text">
+            <strong>Static Studio</strong>
+            <span>halo-theme-github</span>
+          </div>
+        </div>
+
+        <nav class="nav" id="nav">
+          <p class="nav-label">内容</p>
+          <button class="nav-item is-active" data-view="posts">文章<span class="nav-count" id="count-posts">0</span></button>
+          <button class="nav-item" data-view="moments">瞬间<span class="nav-count" id="count-moments">0</span></button>
+          <button class="nav-item" data-view="photos">图库<span class="nav-count" id="count-photos">0</span></button>
+          <button class="nav-item" data-view="works">作品<span class="nav-count" id="count-works">0</span></button>
+          <button class="nav-item" data-view="links">友链</button>
+
+          <p class="nav-label">网站页面</p>
+          <div id="page-nav" class="page-nav"></div>
+
+          <p class="nav-label">其它</p>
+          <button class="nav-item" data-view="pages">页面<span class="nav-count" id="count-pages">0</span></button>
+          <button class="nav-item" data-view="love-todos">情侣清单<span class="nav-count" id="count-love-todos">0</span></button>
+
+          <p class="nav-label">运营</p>
+          <button class="nav-item" data-view="comments">评论</button>
+          <button class="nav-item" data-view="deploy">构建与部署</button>
+
+          <p class="nav-label">配置</p>
+          <button class="nav-item" data-view="menu">顶部菜单<span class="nav-count" id="count-menu">0</span></button>
+          <button class="nav-item" data-view="footer">页脚顺序</button>
+          <button class="nav-item" data-view="settings">站点设置</button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <span class="dot" id="site-dot"></span>
+          <div class="foot-text">
+            <strong id="site-title">加载中…</strong>
+            <span id="site-url"></span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <h1 id="view-title">文章</h1>
+          <div class="topbar-actions" id="topbar-actions"></div>
+        </header>
+        <section class="workspace" id="workspace"></section>
+      </main>
     </div>
-  </div>
-  <div class="actions">
-    <button class="btn" id="btnNew">新建文章</button>
-    <button class="btn" id="btnOpen">打开目录</button>
-    <button class="btn" id="btnPreview">看效果</button>
-    <button class="btn" id="btnBuild">构建站点</button>
-    <button class="btn btn-primary" id="btnSave">保存 <kbd>Ctrl</kbd>+<kbd>S</kbd></button>
-  </div>
-</header>
 
-<main class="layout">
-  <aside class="side">
-    <nav class="tabs">
-      <button class="tab is-active" data-view="posts">文章 <span class="count" id="postCount">0</span></button>
-      <button class="tab" data-view="site">站点设置</button>
-    </nav>
-
-    <div class="side-body" id="sidePosts">
-      <input class="search" id="search" placeholder="搜索标题 / 文件名" />
-      <ul class="post-list" id="postList"></ul>
-    </div>
-
-    <div class="side-body is-hidden" id="sideSite">
-      <p class="hint">改完点右上角「保存」，只改对应那一行，注释和顺序都会保留。</p>
-    </div>
-  </aside>
-
-  <section class="main" id="mainPosts">
-    <div class="editor-head">
-      <span class="file" id="curFile">未选择文章</span>
-      <span class="head-tools">
-        <span class="dirty" id="dirty">已保存</span>
-        <span class="sep">·</span>
-        <span id="stat">0 字</span>
-        <button class="btn btn-mini" id="btnImage">插入图片</button>
-        <button class="btn btn-mini" id="btnRename">改标题</button>
-        <button class="btn btn-mini btn-danger" id="btnDelete">删除</button>
-      </span>
-    </div>
-    <textarea id="editor" spellcheck="false" placeholder="从左边选一篇文章开始编辑…"></textarea>
-    <input type="file" id="imgPicker" accept="image/*" class="is-hidden" />
-  </section>
-
-  <section class="main is-hidden" id="mainSite">
-    <div class="editor-head"><span class="file">content/site.yaml</span><span class="dirty">改完逐项保存</span></div>
-    <div class="form" id="siteForm">
-      <label>站点标题 <span class="key">site.title</span><input data-key="site.title" /></label>
-      <label>站点地址 <span class="key">site.url</span><input data-key="site.url" /></label>
-      <label>站点描述 <span class="key">site.description</span><input data-key="site.description" /></label>
-      <label>Logo 路径 <span class="key">site.logo</span><input data-key="site.logo" /></label>
-      <label>侧栏名字 <span class="key">theme.basic.name</span><input data-key="theme.basic.name" /></label>
-      <label>侧栏一句话 <span class="key">theme.basic.description</span><input data-key="theme.basic.description" /></label>
-    </div>
-  </section>
-</main>
-
-<footer class="statusbar"><span id="status">就绪</span><span class="spacer"></span><span id="ver"></span></footer>
-
-<div class="modal-backdrop is-hidden" id="newModal">
-  <div class="modal">
-    <h3>新建文章</h3>
-    <label>标题<input id="npTitle" placeholder="文章标题" /></label>
-    <label>分类<input id="npCats" placeholder="运维笔记, 折腾记录（可不填）" /></label>
-    <label>标签<input id="npTags" placeholder="Nginx, 容器（可不填）" /></label>
-    <p class="hint">会生成 <code>content/posts/日期-slug.md</code>，front-matter 按本站约定写好。</p>
-    <div class="modal-actions">
-      <button class="btn" id="npCancel">取消</button>
-      <button class="btn btn-primary" id="npOk">创建并编辑</button>
-    </div>
-  </div>
-</div>
-
-<script src="app.js"></script>
-</body>
+    <div class="toast" id="toast" hidden></div>
+    <script src="vendor/js-yaml.min.js"></script>
+    <script src="vendor/marked.umd.js"></script>
+    <script src="vendor/yaml-patch.js"></script>
+    <script src="bridge.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>

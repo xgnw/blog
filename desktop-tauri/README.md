@@ -1,84 +1,98 @@
-# desktop-tauri —— 博客客户端（Tauri 最小版）
+# desktop-tauri —— 博客客户端（Tauri 2 全功能版）
 
-Electron 版（`../desktop`）保留不动，这里是用 **Tauri 2 + 系统 WebView2** 重做的最小可用版本，目标是验证「体积能不能压到几 MB」以及核心功能（读写站点配置、编辑文章）能不能跑通。
+`../desktop`（Electron 版）保留不动作为参照；这里是同一套界面用 **Tauri 2 + 系统 WebView2** 重做的版本，功能已与 Electron 版对齐，体积只有它的百分之几。
 
 ## 体积对比
 
 | | Electron 版 `../desktop` | Tauri 版 `desktop-tauri` |
 | --- | --- | --- |
-| 运行时 | 自带 Chromium + Node（`node_modules/electron` ≈ 269 MB，`desktop/node_modules` ≈ 343 MB） | 复用 Windows 预装 WebView2，Rust 编译成单个 exe |
-| 单文件 exe | — | **3.20 MB**（`target/release/blog-studio.exe`，`opt-level="s" + lto + strip`） |
-| 安装后 | 200 MB 以上 | 单个 exe 免安装；打 NSIS 安装包预计 5–10 MB（未实测） |
+| 运行时 | 自带 Chromium + Node（`desktop/node_modules` ≈ 343 MB） | 复用 Windows 预装 WebView2，Rust 编译成单个 exe |
+| 单文件 exe | — | **3.38 MB**（`target/release/blog-studio.exe`，`opt-level="s" + lto + strip`） |
+| 安装后 | 200 MB 以上 | 单 exe 免安装；NSIS 安装包预计 5–10 MB（未实测） |
 
-参考对照：同类 Tauri 客户端 HexoHub 的安装包 5.8 MB / 安装后 20 MB。
+## 功能对齐表
 
-## 已实测通过的行为（Windows 11 + WebView2 159）
+| 能力 | Electron 版 | Tauri 版 |
+| --- | --- | --- |
+| 文章列表 / 打开 / 编辑 / `Ctrl+S` 保存（自动 `*.md.bak`） | ✅ | ✅ |
+| 新建文章（标题+分类+标签，中文标题自动 slug，重名加 `-2`） | ✅ | ✅ |
+| 删除文章（移到 `content/.trash/`，不真删） | ✅ | ✅ |
+| 改标题 / slug（slug 改动会同步重命名文件） | ✅ | ✅ |
+| 插入图片（落盘 `public/uploads/`，光标处插入 Markdown） | ✅ | ✅ |
+| 独立页面 `content/pages`（角色/留言/Love/赞助/关于） | ✅ | ✅ |
+| 瞬间 / 图库 / 作品 / 友链 / 情侣清单（JSON 数据读写） | ✅ | ✅ |
+| 顶部菜单增删改（写回 `site.yaml` 的 `menu`） | ✅ | ✅ |
+| 页脚顺序 / 站点设置（67 个配置项，逐行 patch，注释与顺序保留） | ✅ | ✅ |
+| YAML 原文编辑（整段写回） | ✅ | ✅ |
+| 评论管理（Cloudflare D1，`wrangler d1 execute`） | ✅ | ✅ |
+| 构建 / 部署（`node tools/build.mjs`、`wrangler pages deploy`，日志流式回传） | ✅ | ✅ |
+| 本地预览服务（`dist/` 静态服务器，404 回落 `404.html`） | ✅ | ✅ |
+| 打开目录 / 外部链接 | ✅ | ✅ |
 
-- 启动即定位到站点根目录并列出 15 篇文章，侧栏徽标与状态栏计数一致
-- 点击文章 → 编辑器载入全文（`androidapp.md` 42058 字符），脏标记 `已保存`
-- 搜索框按标题/文件名过滤（`android` → 1 条）
-- 文章改动 → 点「保存」/`Ctrl+S` → 落盘并生成 `*.md.bak`，脏标记回到 `已保存`
-- 站点设置改一项 → 失焦即写入 `site.yaml`，**只改目标那一行**，同时生成 `site.yaml.bak`（在站点副本上验证，主站文件未被误改）
-- 站点根路径用 `canonicalize` 解析后去掉了 Windows 的 `\\?\` 前缀，标题栏显示干净路径
-
-## 已实现（MVP）
-
-- 定位站点根目录：环境变量 `BLOG_SITE_ROOT` → `%APPDATA%\BlogStudio\config.json` → 开发态自动取 `src-tauri` 的上两级 → exe 所在目录（必须含 `content/site.yaml`）
-- 文章：列出 `content/posts/*.md`（读 front-matter 的 title/date/slug/draft，按日期倒序），打开、编辑、`Ctrl+S` 保存；保存前把原文备份成 `*.md.bak`
-- 站点设置：读 `content/site.yaml` 的 `site.title / site.url / site.description / site.logo / theme.basic.name / theme.basic.description`，改一项存一项，**只替换目标行、注释与顺序原样保留**，写前备份 `site.yaml.bak`
-- 一键构建：调用 `node tools/build.mjs`，把最后几行输出显示在状态栏
-- 打开目录：资源管理器定位到站点根目录
-
-### 第二轮补齐（本轮）
-
-- **新建文章**：填标题 + 分类 + 标签，生成 `content/posts/日期-slug.md`，front-matter 按本站约定写好（中文标题自动做 slug，重名自动加 `-2`）
-- **删除文章**：不真删，移到 `content/.trash/<文件名>.<时间戳>`，顺带清掉 `*.md.bak`
-- **改标题**：只改 front-matter 里的 `title`，文件名和 slug 不动
-- **插入图片**：选本地图片 → 落在 `public/uploads/YYYY/MM/<时间戳>-<文件名>`（构建时 `public/` 整体拷进 `dist/`）→ 光标处插入 `![](/uploads/...)`；单张上限 20 MB
-- **看效果**：浏览器打开 `dist/index.html`
-- 编辑器头部加了字数（去掉 front-matter 与空白后的字符数）、脏标记、批量入口
-
-尚未实现（留在 Electron 版）：评论管理（D1）、Git 提交推送、wrangler 部署、页脚/导航可视化排序。
-
-## 已知限制
-
-- 文章列表按点击切换，多选/批量操作没有
-- 站点设置只覆盖 6 个常用键，其余仍在 `site.yaml` 里手工改（或去 Electron 版）
-- 想调试界面时，在 `tauri.conf.json` 的窗口配置里临时加 `"additionalBrowserArgs": "--remote-debugging-port=9222"`，重编后可用 DevTools / CDP 连上去；正式版已移除该端口。
+界面完全复用 Electron 版的渲染层（`ui/index.html|app.js|style.css`），前端只依赖 `window.api`，由 `ui/bridge.js` 把 `window.api.*` 映射到 Tauri 命令，因此两端行为一致。
 
 ## 目录结构
 
 ```
 desktop-tauri/
-├─ ui/                     # 前端（纯 HTML/CSS/JS，用 window.__TAURI__ 调命令）
+├─ ui/                        # 渲染层（静态文件，frontendDist 直接指向这里）
 │  ├─ index.html
 │  ├─ style.css
-│  └─ app.js
+│  ├─ app.js                  # 与 Electron 版同一份
+│  ├─ bridge.js               # window.api → Tauri invoke / 事件桥
+│  └─ vendor/                 # js-yaml、marked、yaml-patch（离线）
 └─ src-tauri/
    ├─ Cargo.toml
    ├─ build.rs
-   ├─ tauri.conf.json      # productName / identifier / 窗口 / 打包目标
-   ├─ icons/               # 32x32.png、128x128.png、icon.ico
-   └─ src/main.rs          # 全部命令（无第三方插件依赖）
+   ├─ tauri.conf.json         # productName / identifier / 窗口 / NSIS 打包
+   ├─ icons/
+   └─ src/
+      ├─ main.rs              # 窗口、命令注册、站点根定位
+      └─ studio.rs            # 文件 / 进程 / 对话框 / 本地预览 / D1 全部实现
 ```
+
+## 为什么需要 Node
+
+Tauri 不内嵌 Node，而「构建」「部署」「D1 评论」都要跑 `tools/build.mjs` 和 `wrangler`。程序按下面顺序找 `node.exe`：
+
+1. `%APPDATA%\BlogStudio\config.json` 里的 `node_path`
+2. 环境变量 `NODE_EXE`
+3. `%ProgramFiles%` / `%ProgramFiles(x86)%` / `%LOCALAPPDATA%` 下的 `nodejs\node.exe`、`Programs\nodejs\node.exe`、nvm 默认位置
+4. `PATH` 里扫一遍
+
+都找不到时，界面会直接提示去 nodejs.org 安装，并给出 `config.json` 的写法：
+
+```json
+{ "node_path": "C:\\Program Files\\nodejs\\node.exe" }
+```
+
+同一个文件里还可以写 `site_root` 指定站点目录。
+
+## 站点目录怎么找
+
+优先级：环境变量 `BLOG_SITE_ROOT` → `%APPDATA%\BlogStudio\config.json` 的 `site_root` → exe 所在目录（必须是含 `content/site.yaml` 的站点根）。开发态从 `src-tauri/target/release/` 往上找仓库根也能命中。
 
 ## 开发与构建
 
-前提：Rust（`x86_64-pc-windows-gnu` 或 `msvc` 都可）+ 一个 C 链接器（GNU 目标需要 mingw-w64 的 gcc）。前端是静态文件，`frontendDist` 直接指向 `../ui`，不需要 Node 打包。
+前提：Rust（`x86_64-pc-windows-gnu` 或 `msvc`）+ C 链接器（GNU 目标需要 mingw-w64 的 gcc）。前端是静态文件，不需要打包工具。
 
 ```bash
 cd desktop-tauri/src-tauri
 cargo build --release        # 产物 target/release/blog-studio.exe
 ```
 
-想生成安装包（NSIS），装 `tauri-cli` 后：
+生成 NSIS 安装包：
 
 ```bash
 cargo install tauri-cli --version "^2"
 cd desktop-tauri/src-tauri && cargo tauri build
 ```
 
-## 站点目录怎么找
+调试界面：在 `tauri.conf.json` 的窗口配置里临时加 `"additionalBrowserArgs": "--remote-debugging-port=9222"`，重编后即可用 DevTools / CDP 连接；正式版不要保留（不认 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 环境变量）。
 
-开发态下 `src-tauri` 的上两级就是本仓库根，所以 `cargo build && ./target/release/blog-studio.exe` 直接就能读到当前仓库的 `content/`。
-如果把 exe 拷到别处，在 `%APPDATA%\BlogStudio\config.json` 里写 `{"site_root": "D:\\path\\to\\blog"}`，或者设置环境变量 `BLOG_SITE_ROOT` 指向站点根目录（该目录下必须有 `content/site.yaml`）。
+## 已知限制
+
+- 文件选择对话框走 PowerShell（`System.Windows.Forms.OpenFileDialog`），未做自动化点击验证
+- 本地预览固定监听 `4321–4340` 里第一个空端口
+- 列表是单选操作，没有批量选择
+- 部署 / 评论依赖 wrangler 的 OAuth 登录态，过期时界面会明确报错，需先在命令行 `wrangler login`

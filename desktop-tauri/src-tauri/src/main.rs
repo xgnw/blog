@@ -1,6 +1,9 @@
-// 博客客户端 · Tauri 最小版
-// 只做四件事：找站点目录、列文章、读写文章、读写 site.yaml 的标量配置；外加一键构建与打开目录。
+// 博客客户端 · Tauri 版
+// 与 Electron 版对齐：文件/进程/对话框/本地服务在 Rust 里，YAML、菜单、Markdown 解析放在前端 JS。
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![allow(dead_code)]
+
+mod studio;
 
 use serde::Serialize;
 use std::fs;
@@ -14,7 +17,7 @@ fn looks_like_site(p: &Path) -> bool {
     p.join("content").join("site.yaml").exists()
 }
 
-fn site_root() -> PathBuf {
+pub(crate) fn site_root() -> PathBuf {
     // 1) 环境变量
     if let Ok(v) = std::env::var("BLOG_SITE_ROOT") {
         let p = PathBuf::from(v);
@@ -625,7 +628,29 @@ fn main() {
             new_post,
             delete_post,
             save_image,
-            stamp
+            stamp,
+            // —— 与 Electron 版对齐的命令层 ——
+            studio::studio_info,
+            studio::md_list,
+            studio::md_read,
+            studio::md_save,
+            studio::md_create,
+            studio::md_delete,
+            studio::site_read,
+            studio::site_write,
+            studio::read_raw,
+            studio::data_read,
+            studio::data_write,
+            studio::task_build,
+            studio::task_deploy,
+            studio::task_kill,
+            studio::preview_start,
+            studio::preview_stop,
+            studio::open_external,
+            studio::open_path,
+            studio::image_pick,
+            studio::comments_list,
+            studio::comments_exec
         ])
         .run(tauri::generate_context!())
         .expect("启动失败");
