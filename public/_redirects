@@ -1,2 +1,6 @@
 # 旧链接兼容（Cloudflare Pages / Netlify 通用）
-/archives/:name /posts/:name/ 301
+# 文章地址已改为 /<slug>.html，旧的 /posts/<slug>/ 与 Halo 的 /archives/<slug> 一并 301 过去
+/archives/:name /:name.html 301
+/archives/:name/ /:name.html 301
+/posts/:name /:name.html 301
+/posts/:name/ /:name.html 301

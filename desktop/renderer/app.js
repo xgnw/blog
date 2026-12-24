@@ -573,7 +573,7 @@ const renderEditor = (pane, kind) => {
   $("#btn-open-web", pane).addEventListener("click", () => {
     const slug = state.current.data.slug || state.current.file.replace(/\.md$/i, "");
     const base = state.info?.siteUrl || "https://xgnw-blog.pages.dev";
-    const url = kind === "post" ? `${base}/posts/${slug}/` : `${base}/${slug}/`;
+    const url = kind === "post" ? `${base}/${slug}.html` : `${base}/${slug}/`;
     ipcApi.shell.openExternal(url);
   });
 

@@ -9,7 +9,7 @@ excerpt: 文章和页面都放在 content/ 下，用 Markdown + Front Matter 描
 
 ## 文章
 
-文件放在 `content/posts/`，文件名就是 URL 的一部分（`/posts/<文件名>/`）。
+文件放在 `content/posts/`，文件名就是 slug，最终地址是 `/<文件名>.html`。
 
 ```yaml
 ---

@@ -1,7 +1,7 @@
 /**
  * 评论接口（Cloudflare Pages Functions，与站点同域，路径 /api/comments）
  *
- *   GET  /api/comments?path=/posts/hello/&limit=50
+ *   GET  /api/comments?path=/hello.html&limit=50
  *   POST /api/comments { path, name, content, trap }
  *
  * 为什么不放在 workers.dev：那张域名在国内多数网络下无法访问，

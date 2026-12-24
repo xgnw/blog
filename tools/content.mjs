@@ -247,7 +247,7 @@ export function loadContent(rootDir) {
         tagNames: postTags.map((item) => item.spec.displayName),
       },
       status: {
-        permalink: `/posts/${slug}/`,
+        permalink: `/${slug}.html`,
         excerpt: fm.excerpt || fm.description || makeExcerpt(html),
         lastModifyTime: publishTime,
         inProgress: false,

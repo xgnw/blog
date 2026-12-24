@@ -33,7 +33,7 @@ cd desktop && npm install
 
 ## 几个约定
 
-- 文章文件名就是 URL（`content/posts/<slug>.md`）。在编辑器里改「地址」会同步重命名文件。
+- 文章文件名就是 URL 的 slug（`content/posts/<slug>.md` → `/slug.html`）。在编辑器里改「地址」会同步重命名文件。
 - 新建文章默认 `draft: true`，不会进构建；确认要发再取消勾选。
 - 拖入/选择图片会复制到 `public/uploads/`，正文里插入 `/uploads/xxx.png`。
 - 保存只写文件，不会自动部署——改完去「构建与部署」点构建，再点部署。

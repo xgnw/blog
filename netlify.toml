@@ -26,13 +26,23 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# 旧链接兼容：Halo 默认的文章地址是 /archives/<name>
+# 旧链接兼容：文章地址改为 /<slug>.html，旧的 /posts/<slug>/ 与 Halo 的 /archives/<slug> 一律 301
 [[redirects]]
   from = "/archives/:name"
-  to = "/posts/:name/"
+  to = "/:name.html"
   status = 301
 
 [[redirects]]
   from = "/archives/:name/"
-  to = "/posts/:name/"
+  to = "/:name.html"
+  status = 301
+
+[[redirects]]
+  from = "/posts/:name"
+  to = "/:name.html"
+  status = 301
+
+[[redirects]]
+  from = "/posts/:name/"
+  to = "/:name.html"
   status = 301

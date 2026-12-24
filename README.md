@@ -66,7 +66,7 @@ dist/                     构建产物（可直接发布）
 
 ### 文章 `content/posts/*.md`
 
-文件名即 URL slug（`hello-world.md` → `/posts/hello-world/`）。Front matter 支持：
+文件名即 URL slug（`hello-world.md` → `/hello-world.html`）。Front matter 支持：
 
 ```yaml
 ---
@@ -136,7 +136,7 @@ taxonomy:
 | Pages Functions | `functions/api/comments.js`、`functions/api/visit.js` |
 | D1 数据库 | `Gblog`（`72c39686-5340-48ac-8a06-c480c913aea3`），binding `Gblog`（旧库 `halo-comments` 保留作冷备份，不再被项目引用） |
 | 缓存 / 安全头 | `public/_headers` → `dist/_headers` |
-| 旧链接重定向 | `public/_redirects` → `/archives/:name` 301 到 `/posts/:name/` |
+| 旧链接重定向 | `public/_redirects` → `/archives/:name`、`/posts/:name/` 一律 301 到 `/:name.html` |
 | 404 | `dist/404.html`（由 `theme/templates/404.html` 构建，与其他页同一套页脚） |
 
 **迁移进度（2026-12-23）**
@@ -190,7 +190,7 @@ node node_modules/wrangler/bin/wrangler.js pages deploy dist --branch main --com
 
 ### Netlify
 
-连接仓库即可，`netlify.toml` 已声明构建命令、发布目录、缓存头和 `/archives/:name → /posts/:name/` 301。命令行：
+连接仓库即可，`netlify.toml` 已声明构建命令、发布目录、缓存头和 `/archives/:name`、`/posts/:name/` → `/:name.html` 301。命令行：
 
 ```bash
 npm run build
@@ -265,7 +265,7 @@ npx wrangler d1 execute Gblog --remote --command "UPDATE comments SET hidden = 1
 
 | 接口 | 说明 |
 | --- | --- |
-| `POST /api/visit` | 记录一次访问，body `{ "path": "/posts/xxx" }`，返回该页与全站计数 |
+| `POST /api/visit` | 记录一次访问，body `{ "path": "/xxx.html" }`，返回该页与全站计数 |
 | `GET /api/visit?paths=/a,/b` | 只读查询，最多 200 个路径 |
 
 - 数据在 D1 的 `visits`（path → count）和 `visit_log`（`day + path + ip_hash` 主键）两张表，建表语句见 `comments/visits.sql`。
@@ -328,7 +328,7 @@ theme:
 
 ## 验证过的页面
 
-首页、`/archives/`（含分页）、`/categories/`、`/categories/<slug>/`、`/tags/`、`/tags/<slug>/`、`/posts/<slug>/`、独立页、`/moments/` + 详情、`/photos/` + 影集、`/links/`、`/about/`、`404.html`，以及 `sitemap.xml`、`rss.xml`、`robots.txt`、`data/content.json`、`data/search-index.json`。
+首页、`/archives/`（含分页）、`/categories/`、`/categories/<slug>/`、`/tags/`、`/tags/<slug>/`、`/<slug>.html`、独立页、`/moments/` + 详情、`/photos/` + 影集、`/links/`、`/about/`、`404.html`，以及 `sitemap.xml`、`rss.xml`、`robots.txt`、`data/content.json`、`data/search-index.json`。
 
 ## 常见问题
 

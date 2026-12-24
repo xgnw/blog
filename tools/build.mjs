@@ -778,7 +778,13 @@ export async function build() {
 
   /* ---- sitemap / rss / robots ---- */
   const siteUrl = (data.siteInfo.url || 'https://example.com').replace(/\/+$/, '');
-  const pageUrls = routes.filter((route) => route.endsWith('index.html') || route === '/404.html' || route === '/');
+  const pageUrls = routes.filter(
+    (route) =>
+      route.endsWith('index.html') ||
+      route.endsWith('.html') || // 文章现在是 /<slug>.html
+      route === '/404.html' ||
+      route === '/',
+  );
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pageUrls
