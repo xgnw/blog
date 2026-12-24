@@ -21,8 +21,46 @@ const isDev = process.argv.includes('--dev');
 
 /* ------------------------------ 工具 ------------------------------ */
 
+function sleep(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * 清空构建输出目录。
+ *
+ * Windows 上 dist 里的文件很容易被杀毒软件、资源管理器缩略图、或者客户端自带的
+ * 预览服务短暂占住，rmSync 会抛 ENOTEMPTY / EPERM（"directory not empty"）。
+ * 这里先带退避重试，仍然不行就把目录改名挪开——被占用的句柄跟着旧目录走，
+ * 本次构建照常往新目录里写，不会因为一个临时句柄就整体失败。
+ */
 function cleanDir(dir) {
-  if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
+  if (!fs.existsSync(dir)) return;
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 120 });
+      return;
+    } catch (error) {
+      if (attempt < 2) {
+        sleep(200 * (attempt + 1));
+        continue;
+      }
+
+      const trash = `${dir}.stale-${Date.now()}`;
+      try {
+        fs.renameSync(dir, trash);
+        console.warn(`⚠️ 输出目录有文件被占用（${error.code || error.message}），已改名为 ${path.basename(trash)} 后继续`);
+        try {
+          fs.rmSync(trash, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
+        } catch {
+          /* 旧目录删不掉就留在磁盘上，不影响本次产物 */
+        }
+      } catch {
+        console.warn('⚠️ 输出目录被占用且无法改名，改为在原目录上覆盖写入，可能残留旧文件');
+      }
+      return;
+    }
+  }
 }
 
 function ensureDir(dir) {
