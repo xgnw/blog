@@ -513,18 +513,38 @@ fn config_json() -> Value {
         .unwrap_or_else(|| json!({}))
 }
 
+/// 读 node 主版本号（`node -v` → 18）。
+fn node_major(p: &Path) -> Option<u32> {
+    let out = Command::new(p).arg("-v").output().ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    text.trim()
+        .trim_start_matches('v')
+        .split('.')
+        .next()
+        .and_then(|s| s.parse::<u32>().ok())
+}
+
 fn node_exe() -> Result<String, String> {
+    // 顺序：显式配置 → NODE_EXE → PATH → 常见安装目录 → 其它盘。
+    // 每一项都要真的能跑、且主版本 >= 18（站点依赖的 cheerio/undici 在 16 上会直接崩）。
+    let mut cands: Vec<PathBuf> = Vec::new();
     if let Some(p) = config_json().get("node_path").and_then(|v| v.as_str()) {
-        if Path::new(p).exists() {
-            return Ok(p.to_string());
-        }
+        cands.push(PathBuf::from(p));
     }
     if let Ok(p) = std::env::var("NODE_EXE") {
-        if Path::new(&p).exists() {
-            return Ok(p);
+        cands.push(PathBuf::from(p));
+    }
+    if let Ok(path) = std::env::var("PATH") {
+        for dir in path.split(';') {
+            if dir.trim().is_empty() {
+                continue;
+            }
+            cands.push(Path::new(dir).join("node.exe"));
         }
     }
-    let mut cands: Vec<PathBuf> = Vec::new();
     for key in ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"] {
         if let Some(base) = std::env::var_os(key) {
             let base = PathBuf::from(base);
@@ -533,23 +553,61 @@ fn node_exe() -> Result<String, String> {
         }
     }
     if let Some(appdata) = std::env::var_os("APPDATA") {
-        cands.push(PathBuf::from(appdata).join("nvm").join("node.exe"));
-    }
-    for c in cands {
-        if c.exists() {
-            return Ok(c.to_string_lossy().to_string());
-        }
-    }
-    // PATH 里找
-    if let Ok(path) = std::env::var("PATH") {
-        for dir in path.split(';') {
-            let p = Path::new(dir).join("node.exe");
-            if p.exists() {
-                return Ok(p.to_string_lossy().to_string());
+        let nvm = PathBuf::from(&appdata).join("nvm");
+        cands.push(nvm.join("node.exe"));
+        // nvm-windows 把各版本放在 %APPDATA%\nvm\v18.xx.x\node.exe
+        if let Ok(entries) = fs::read_dir(&nvm) {
+            for e in entries.flatten() {
+                cands.push(e.path().join("node.exe"));
             }
         }
     }
-    Err("没找到 Node.js。构建/部署/评论都要用它：装一个 LTS（https://nodejs.org/zh-cn/download）后重启星阁，或在 %APPDATA%\\Xignew\\config.json 里写 {\"node_path\":\"C:\\\\Program Files\\\\nodejs\\\\node.exe\"}".into())
+    // 装在别的盘（如 D:\Program Files\node\node.exe）时上面的候选都找不到，扫一遍盘符
+    for drive in 'C'..='Z' {
+        let base = PathBuf::from(format!("{}:\\", drive));
+        if !base.exists() {
+            continue;
+        }
+        for sub in [
+            "Program Files\\nodejs",
+            "Program Files\\node",
+            "Program Files (x86)\\nodejs",
+            "nodejs",
+            "node",
+        ] {
+            cands.push(base.join(sub).join("node.exe"));
+        }
+    }
+
+    let mut stale: Option<(String, u32)> = None;
+    let mut seen: Vec<String> = Vec::new();
+    for c in cands {
+        if !c.is_file() {
+            continue;
+        }
+        let key = c.to_string_lossy().to_lowercase();
+        if seen.contains(&key) {
+            continue;
+        }
+        seen.push(key);
+        match node_major(&c) {
+            Some(major) if major >= 18 => return Ok(c.to_string_lossy().to_string()),
+            Some(major) => {
+                if stale.is_none() {
+                    stale = Some((c.to_string_lossy().to_string(), major));
+                }
+            }
+            None => {}
+        }
+    }
+    let hint = "装一个 LTS（https://nodejs.org/zh-cn/download）后重启星阁，或在 %APPDATA%\\Xignew\\config.json 里写 {\"node_path\":\"D:\\\\Program Files\\\\node\\\\node.exe\"}";
+    match stale {
+        Some((path, major)) => Err(format!(
+            "找到的 Node 太旧（v{}，在 {}），星阁需要 Node 18 或更新：{}",
+            major, path, hint
+        )),
+        None => Err(format!("没找到 Node.js。构建、部署、评论都要用它：{}", hint)),
+    }
 }
 
 fn wrangler_cli() -> Option<PathBuf> {

@@ -1633,18 +1633,30 @@ const setStatus = (text, kind) => {
 };
 
 const renderDeploy = (box) => {
+  const running = !!state.task.running;
   box.innerHTML = `
     <div class="deploy-layout">
+      <p class="deploy-intro">
+        构建：把 <code>content/</code> 和 <code>theme/</code> 渲染成 <code>dist/</code>，约 2 秒，不联网。<br />
+        本地预览：在本机起一个静态服务并用浏览器打开，改完样式先在这里看，不影响线上。<br />
+        部署：把 <code>dist/</code> 上传到 Cloudflare Pages 的生产分支，线上大约 1 分钟后更新。
+      </p>
       <div class="deploy-actions">
-        <button class="btn btn-primary" id="btn-build">构建站点</button>
-        <button class="btn" id="btn-preview">本地预览</button>
-        <button class="btn" id="btn-deploy">部署到 Cloudflare</button>
-        <button class="btn btn-danger" id="btn-stop">中止</button>
-        <span class="status-pill" id="task-status">${state.task.running ? "正在执行…" : "空闲"}</span>
-        <div style="flex:1"></div>
-        <span class="muted" id="preview-hint"></span>
+        <button class="btn btn-primary" id="btn-build" data-task-action>构建站点</button>
+        <button class="btn" id="btn-preview" data-task-action>本地预览</button>
+        <button class="btn" id="btn-deploy" data-task-action>部署到 Cloudflare</button>
+        <span class="deploy-spacer"></span>
+        <button class="btn btn-danger" id="btn-stop" title="只在构建或部署进行中可用"${running ? "" : " disabled"}>中止</button>
+        <span class="status-pill${running ? " is-busy" : ""}" id="task-status">${running ? "正在执行…" : "空闲"}</span>
       </div>
-      <div class="console" id="console">${esc(state.task.log || "// 构建与部署日志会显示在这里\n")}</div>
+      <div class="deploy-console-card">
+        <div class="console-head">
+          <span>构建日志</span>
+          <button class="btn btn-ghost btn-sm" id="btn-clear-log"${running ? " disabled" : ""}>清空</button>
+        </div>
+        <div class="console" id="console">${esc(state.task.log) || '<span class="console-empty">还没有构建记录，点上面的「构建站点」开始。</span>'}</div>
+      </div>
+      <p class="deploy-preview-hint" id="preview-hint" hidden></p>
     </div>`;
 
   $("#btn-build").addEventListener("click", () => startTask("build"));
@@ -1656,16 +1668,25 @@ const renderDeploy = (box) => {
     if (!state.task.id) return;
     await ipcApi.tasks.kill(state.task.id);
   });
+  $("#btn-clear-log").addEventListener("click", () => {
+    if (state.task.running) return;
+    state.task.log = "";
+    $("#console").innerHTML = '<span class="console-empty">还没有构建记录，点上面的「构建站点」开始。</span>';
+  });
   $("#btn-preview").addEventListener("click", async () => {
     try {
       const result = await ipcApi.preview.start();
-      $("#preview-hint").textContent = result.url;
+      const hint = $("#preview-hint");
+      hint.textContent = `预览服务已启动：${result.url}`;
+      hint.hidden = false;
       await ipcApi.preview.open(result.url);
       toast("已在浏览器打开 " + result.url);
     } catch (error) {
       toast(error.message || "预览启动失败", true);
     }
   });
+
+  setTaskButtons(running);
 };
 
 const startTask = async (kind) => {
@@ -1676,23 +1697,48 @@ const startTask = async (kind) => {
   state.task.log = "";
   $("#console").textContent = "";
   setStatus(kind === "build" ? "正在构建…" : "正在部署…", "busy");
+  const verb = kind === "build" ? "构建" : "部署";
   state.task.running = true;
-  $$(".deploy-actions .btn").forEach((btn) => (btn.disabled = true));
-  const code = kind === "build" ? await ipcApi.tasks.build() : await ipcApi.tasks.deploy();
-  state.task.running = false;
-  $$(".deploy-actions .btn").forEach((btn) => (btn.disabled = false));
-  state.task.id = null;
-  if (code === 0) {
-    setStatus(kind === "build" ? "构建完成" : "部署完成", "ok");
-    appendLog(`\n✅ ${kind === "build" ? "构建" : "部署"}成功（退出码 0）\n`);
-    state.info = await ipcApi.info();
-    if (kind === "deploy") {
-      appendLog(`线上地址：${state.info.siteUrl}\n`);
-    }
-  } else {
-    setStatus("失败", "err");
-    appendLog(`\n❌ 退出码 ${code}，看上面的错误信息\n`);
+  setTaskButtons(true);
+  let code = -1;
+  let failure = "";
+  try {
+    code = kind === "build" ? await ipcApi.tasks.build() : await ipcApi.tasks.deploy();
+  } catch (error) {
+    // 任务没跑起来（例如找不到 Node、没有 wrangler）：后端会 reject，这里必须自己收尾，
+    // 否则界面会一直停在「正在构建…」并且按钮全灰。
+    failure = (error && (error.message || error.toString())) || "未知错误";
+  } finally {
+    state.task.running = false;
+    setTaskButtons(false);
+    state.task.id = null;
   }
+  if (!failure && code === 0) {
+    setStatus(kind === "build" ? "构建成功" : "部署成功", "ok");
+    try {
+      state.info = await ipcApi.info();
+    } catch {
+      /* 信息刷新失败不影响结论 */
+    }
+    if (kind === "deploy" && state.info && state.info.siteUrl) {
+      appendLog(`\n✅ 已发布到线上：${state.info.siteUrl}\n`);
+    }
+  } else if (failure) {
+    setStatus(`${verb}没跑起来`, "err");
+    appendLog(`\n❌ ${verb}没能启动：${failure}\n`);
+  } else {
+    setStatus(kind === "build" ? "构建失败" : "部署失败", "err");
+    appendLog(`\n❌ ${verb}失败（退出码 ${code}），看上面的错误信息\n`);
+  }
+};
+
+/** 任务进行中：禁用三个动作按钮、放开「中止」；结束后反过来 */
+const setTaskButtons = (running) => {
+  $$(".deploy-actions [data-task-action]").forEach((btn) => (btn.disabled = running));
+  const stop = $("#btn-stop");
+  if (stop) stop.disabled = !running;
+  const clear = $("#btn-clear-log");
+  if (clear) clear.disabled = running;
 };
 
 /* ------------------------------ 设置 ------------------------------ */
@@ -2094,9 +2140,13 @@ const renderSettings = async (box) => {
   const comments = data.comments || {};
 
   box.innerHTML = `
+    <div class="settings-view">
     <div class="settings-bar">
-      <button class="btn btn-primary" id="btn-save-settings">保存这些设置</button>
-      <span class="muted">只改你动过的字段，注释与顺序都保留；改完记得去「构建与部署」</span>
+      <div class="settings-bar-text">
+        <span class="settings-bar-hint">表单和下面的「site.yaml 原文」改的是同一个文件；保存只写入你动过的字段，注释与字段顺序都会保留。</span>
+        <span class="muted">保存后要去「构建与部署」跑一次构建，改动才会上线。</span>
+      </div>
+      <button class="btn btn-primary" id="btn-save-settings">保存设置</button>
     </div>
     <div class="stack settings-page">
       ${cfgCard(
@@ -2497,6 +2547,7 @@ const renderSettings = async (box) => {
           <button class="btn btn-primary" id="btn-save-raw">保存原文</button>
           <span class="muted">保存前会做一次 YAML 语法校验</span>
         </div>
+      </div>
       </div>
     </div>`;
 

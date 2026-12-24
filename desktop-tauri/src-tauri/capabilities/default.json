@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "星阁默认能力：界面需要监听构建/部署的 task-start、task-log、task-done 事件（core:event），窗口自身的最小权限（core:window 等）也在 core:default 里。",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

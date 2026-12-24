@@ -559,17 +559,50 @@ textarea {
 
 /* ------------------------------ 站点设置 ------------------------------ */
 
-.settings-bar {
-  position: sticky;
-  top: -16px;
-  z-index: 6;
+.settings-view {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: -16px -20px 0;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* 头部说明条：左边讲清楚这次保存做了什么，右边才是动作，避免按钮悬在说明文字上面 */
+.settings-bar {
+  display: flex;
+  flex: 0 0 auto;
   padding: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   border-bottom: 1px solid var(--border-soft);
-  background: var(--bg);
+  background: var(--bg-subtle);
+}
+
+.settings-bar-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-bar-hint {
+  color: var(--fg-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.settings-bar-text .muted {
+  line-height: 1.5;
+}
+
+.settings-bar .btn {
+  flex: 0 0 auto;
+}
+
+.settings-view .stack {
+  height: auto;
+  min-height: 0;
+  flex: 1;
 }
 
 .list-editor {
@@ -1226,8 +1259,25 @@ textarea {
   display: grid;
   height: 100%;
   padding: 16px 20px;
-  gap: 14px;
-  grid-template-rows: auto 1fr;
+  gap: 12px;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+/* 三段动作各自是干什么的，写在这里，省得每次点之前猜 */
+.deploy-intro {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.deploy-intro code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-inset);
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 11px;
 }
 
 .deploy-actions {
@@ -1235,6 +1285,62 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.deploy-spacer {
+  flex: 1;
+  min-width: 12px;
+}
+
+/* 日志独立成一块卡片：标题栏 + 可滚动正文，不再是一整块黑框贴着按钮 */
+.deploy-console-card {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #0d1117;
+}
+
+.console-head {
+  display: flex;
+  height: 32px;
+  flex: 0 0 32px;
+  padding: 0 8px 0 14px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+  color: #8b949e;
+  font-size: 11px;
+}
+
+.console-head .btn-ghost {
+  color: #8b949e;
+}
+
+.console-head .btn-ghost:hover:not(:disabled) {
+  background: rgb(255 255 255 / 7%);
+  color: #c9d1d9;
+}
+
+.deploy-console-card .console {
+  height: auto;
+  min-height: 0;
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 0;
+}
+
+.console-empty {
+  color: #6e7681;
+}
+
+.deploy-preview-hint {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-family: var(--mono);
+  font-size: 11px;
 }
 
 .status-pill {
