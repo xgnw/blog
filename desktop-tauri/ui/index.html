@@ -6,57 +6,160 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="app">
-      <aside class="sidebar">
-        <div class="brand">
-          <span class="brand-mark">星</span>
-          <div class="brand-text">
-            <strong>星阁</strong>
-            <span>Xignew</span>
-          </div>
-        </div>
+    <!-- 顶部导航：和博客页头同一套结构（头像 mark + 站名 + 带下划线的标签 + 右侧工具） -->
+    <header class="site-header">
+      <div class="header-inner">
+        <span class="octo-mark" aria-hidden="true">星</span>
+        <a class="site-title" href="#" onclick="return false">
+          星阁
+          <span class="site-title-sub">Xignew 管理台</span>
+        </a>
 
-        <nav class="nav" id="nav">
-          <p class="nav-label">内容</p>
-          <button class="nav-item is-active" data-view="posts">文章<span class="nav-count" id="count-posts">0</span></button>
-          <button class="nav-item" data-view="moments">瞬间<span class="nav-count" id="count-moments">0</span></button>
-          <button class="nav-item" data-view="photos">图库<span class="nav-count" id="count-photos">0</span></button>
-          <button class="nav-item" data-view="works">作品<span class="nav-count" id="count-works">0</span></button>
-          <button class="nav-item" data-view="links">友链</button>
-
-          <p class="nav-label">其它</p>
-          <button class="nav-item" data-view="pages">页面<span class="nav-count" id="count-pages">0</span></button>
-          <button class="nav-item" data-view="love-todos">情侣清单<span class="nav-count" id="count-love-todos">0</span></button>
-
-          <p class="nav-label">运营</p>
-          <button class="nav-item" data-view="comments">评论</button>
-          <button class="nav-item" data-view="deploy">构建与部署</button>
-
-          <p class="nav-label">配置</p>
-          <button class="nav-item" data-view="menu">顶部菜单<span class="nav-count" id="count-menu">0</span></button>
-          <button class="nav-item" data-view="footer">页脚顺序</button>
-          <button class="nav-item" data-view="settings">站点设置</button>
+        <nav class="profile-tabs" id="nav">
+          <button class="nav-item is-active" data-view="posts" title="文章">
+            <svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8A1.5 1.5 0 0 1 14 1.5v12.75a.75.75 0 0 1-1.2.6L10.83 13H4.5A2.5 2.5 0 0 1 2 10.5Zm2.5-1A1 1 0 0 0 3.5 2.5v8A1 1 0 0 0 4.5 11h6.63a.75.75 0 0 1 .45.15l.92.69V1.5Z" />
+            </svg>
+            <span class="tab-label">文章</span>
+            <span class="counter" id="count-posts">0</span>
+          </button>
+          <button class="nav-item" data-view="moments" title="瞬间">
+            <svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+              <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z" />
+            </svg>
+            <span class="tab-label">瞬间</span>
+            <span class="counter" id="count-moments">0</span>
+          </button>
+          <button class="nav-item" data-view="photos" title="图库">
+            <svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M1.75 2.5h12.5c.41 0 .75.34.75.75v9.5c0 .41-.34.75-.75.75H1.75a.75.75 0 0 1-.75-.75v-9.5c0-.41.34-.75.75-.75Zm.75 1.5v6.19l2.9-2.9a.75.75 0 0 1 1.06 0l1.79 1.79 1.4-1.4a.75.75 0 0 1 1.06 0l1.79 1.79V4Zm10 7.5-2.32-2.32-1.4 1.4a.75.75 0 0 1-1.06 0L6 8.87l-2.9 2.9h8.4Z" />
+              <circle cx="10.75" cy="6" r="1.15" />
+            </svg>
+            <span class="tab-label">图库</span>
+            <span class="counter" id="count-photos">0</span>
+          </button>
+          <button class="nav-item" data-view="works" title="作品">
+            <svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2 2h5v5H2Zm7 0h5v5H9ZM2 9h5v5H2Zm7 0h5v5H9Z" />
+            </svg>
+            <span class="tab-label">作品</span>
+            <span class="counter" id="count-works">0</span>
+          </button>
+          <button class="nav-item" data-view="links" title="友链">
+            <svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M7.78 8.72a.75.75 0 0 1 0-1.06l2.83-2.83a2.5 2.5 0 0 1 3.54 3.54l-1.4 1.4a.75.75 0 0 1-1.06-1.06l1.4-1.4a1 1 0 1 0-1.42-1.42L8.84 8.72a.75.75 0 0 1-1.06 0Zm.44-1.44a.75.75 0 0 1 0 1.06L5.39 11.17a1 1 0 1 0 1.42 1.42l1.4-1.4a.75.75 0 1 1 1.06 1.06l-1.4 1.4a2.5 2.5 0 0 1-3.54-3.54l2.83-2.83a.75.75 0 0 1 1.06 0Z" />
+            </svg>
+            <span class="tab-label">友链</span>
+          </button>
+          <button class="nav-item" data-view="pages" title="页面">
+            <svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 1.5A1.5 1.5 0 0 1 5.5 0h4.19c.4 0 .78.16 1.06.44l2.81 2.81c.28.28.44.66.44 1.06v9.19A1.5 1.5 0 0 1 12.5 15h-7A1.5 1.5 0 0 1 4 13.5Zm1.5 0v12h7V4.5H10.5a.75.75 0 0 1-.75-.75V1.5Zm4.09 0H11l-2.41 2.41V1.5Z" />
+            </svg>
+            <span class="tab-label">页面</span>
+            <span class="counter" id="count-pages">0</span>
+          </button>
         </nav>
 
-        <div class="sidebar-foot">
-          <span class="dot" id="site-dot"></span>
-          <div class="foot-text">
-            <strong id="site-title">加载中…</strong>
-            <span id="site-url"></span>
-          </div>
+        <div class="header-tools">
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="切换到黑夜模式">
+            <svg viewBox="0 0 16 16" aria-hidden="true" class="icon-moon">
+              <path d="M9.6 1.6a6.5 6.5 0 1 0 4.8 10.9 5.5 5.5 0 0 1-4.8-10.9Z" />
+            </svg>
+            <svg viewBox="0 0 16 16" aria-hidden="true" class="icon-sun">
+              <path d="M8 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+              <path d="M8 0a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V.75A.75.75 0 0 1 8 0Zm0 12.5a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 8 12.5ZM15.25 8a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5H14.5a.75.75 0 0 1 .75.75Zm-12 0a.75.75 0 0 1-.75.75H1a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 3.25 8Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主体：296 + 1fr，和博客 github-shell 一样的栅格 -->
+    <main class="github-shell">
+      <aside class="profile-sidebar">
+        <div class="profile-card">
+          <span class="profile-avatar" aria-hidden="true">星</span>
+          <h1 class="profile-name" id="site-title">加载中…</h1>
+          <p class="profile-username" id="site-url"></p>
+
+          <ul class="profile-meta">
+            <li class="profile-build-row">
+              <span class="dot" id="site-dot"></span>
+              <span>构建产物</span>
+              <span class="muted">dist/</span>
+            </li>
+          </ul>
+
+          <nav class="side-nav" id="side-nav">
+            <p class="nav-label">其它</p>
+            <button class="nav-item" data-view="love-todos">
+              <span class="tab-label">情侣清单</span>
+              <span class="counter" id="count-love-todos">0</span>
+            </button>
+
+            <p class="nav-label">运营</p>
+            <button class="nav-item" data-view="comments">
+              <span class="tab-label">评论</span>
+            </button>
+            <button class="nav-item" data-view="deploy">
+              <span class="tab-label">构建与部署</span>
+            </button>
+
+            <p class="nav-label">配置</p>
+            <button class="nav-item" data-view="menu">
+              <span class="tab-label">顶部菜单</span>
+              <span class="counter" id="count-menu">0</span>
+            </button>
+            <button class="nav-item" data-view="footer">
+              <span class="tab-label">页脚顺序</span>
+            </button>
+            <button class="nav-item" data-view="settings">
+              <span class="tab-label">站点设置</span>
+            </button>
+          </nav>
         </div>
       </aside>
 
-      <main class="main">
-        <header class="topbar">
+      <section class="content-column">
+        <header class="content-header">
           <h1 id="view-title">文章</h1>
           <div class="topbar-actions" id="topbar-actions"></div>
         </header>
         <section class="workspace" id="workspace"></section>
-      </main>
-    </div>
+      </section>
+    </main>
 
     <div class="toast" id="toast" hidden></div>
+    <script>
+      (function () {
+        var KEY = "xignew-theme";
+        var root = document.documentElement;
+        var saved = localStorage.getItem(KEY);
+        root.dataset.theme =
+          saved === "dark" || saved === "light"
+            ? saved
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        function sync() {
+          var dark = root.dataset.theme === "dark";
+          var btn = document.getElementById("theme-toggle");
+          if (!btn) return;
+          btn.setAttribute("aria-label", dark ? "切换到白天模式" : "切换到黑夜模式");
+          btn.title = btn.getAttribute("aria-label");
+          btn.classList.toggle("is-dark", dark);
+        }
+        document.addEventListener("DOMContentLoaded", function () {
+          sync();
+          document.getElementById("theme-toggle").addEventListener("click", function () {
+            root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+            localStorage.setItem(KEY, root.dataset.theme);
+            sync();
+          });
+        });
+      })();
+    </script>
     <script src="vendor/js-yaml.min.js"></script>
     <script src="vendor/marked.umd.js"></script>
     <script src="vendor/yaml-patch.js"></script>
