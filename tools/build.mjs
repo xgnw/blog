@@ -77,6 +77,26 @@ function writeOutput(urlPath, html) {
   return `/${relative.replace(/\\/g, '/')}`;
 }
 
+/* --------------------------- 全站 .html 地址 --------------------------- */
+
+/** 所有页面统一以 .html 结尾：/archives/ → /archives.html，/photos/山/ → /photos/山.html */
+function htmlRoute(urlPath) {
+  if (!urlPath) return urlPath;
+  let p = String(urlPath);
+  if (/\.html$/i.test(p)) return p;
+  if (p === '/' || p === '') return '/index.html';
+  if (p.endsWith('/')) p = p.slice(0, -1);
+  if (!/\.[a-z0-9]+$/i.test(p)) p += '.html';
+  return p;
+}
+
+/** 列表第 N 页：/archives → /archives.html，第 2 页 → /archives/page/2.html */
+function pageRoute(base, page) {
+  const first = htmlRoute(base);
+  if (!page || page <= 1) return first;
+  return `${first.replace(/\.html$/i, '')}/page/${page}.html`;
+}
+
 /* --------------------------- 页脚显示顺序 --------------------------- */
 
 const FOOTER_PARTS = ['copyright', 'halo', 'records', 'provider', 'runtime'];
@@ -220,7 +240,7 @@ function buildSiteScope(data) {
       priority: 0,
       target: { value: item.target || '_self' },
     },
-    status: { href: item.href || '/', displayName: item.name || item.displayName || '' },
+    status: { href: item.href === '/' ? '/' : htmlRoute(item.href || '/'), displayName: item.name || item.displayName || '' },
   }));
 
   const menuFinder = {
@@ -369,7 +389,7 @@ export async function build() {
   const routes = [];
   const publish = (urlPath, html, cssExtras = {}) => {
     const finalHtml = injectHeadExtras(html, cssExtras);
-    const written = writeOutput(urlPath, finalHtml);
+    const written = writeOutput(htmlRoute(urlPath), finalHtml);
     routes.push(written);
     return written;
   };
@@ -393,14 +413,16 @@ export async function build() {
 
   /* ---- 归档 ---- */
   {
-    const grouped = groupPostsByMonth(data.posts);
-    const totalPages = Math.max(1, Math.ceil(data.posts.length / pageSize));
+    // 用完整文章列表进 pagedList，它自己会切页并算对总页数；再切会算成「总页数=1」
+    const archivesModel = pagedList(data.posts, { page: 1, pageSize, baseUrl: '/archives' });
+    const totalPages = archivesModel.totalPages;
     for (let page = 1; page <= totalPages; page += 1) {
+      const archives = { ...archivesModel };
       const slice = data.posts.slice((page - 1) * pageSize, page * pageSize);
-      const archives = pagedList(slice, { page, pageSize, baseUrl: '/archives' });
+      archives.page = page;
       archives.items = groupPostsByMonth(slice);
-      archives.nextUrl = page < totalPages ? `/archives/page/${page + 1}/` : archives.nextUrl;
-      archives.prevUrl = page > 1 ? (page === 2 ? '/archives/' : `/archives/page/${page - 1}/`) : archives.prevUrl;
+      archives.nextUrl = page < totalPages ? pageRoute('/archives', page + 1) : '';
+      archives.prevUrl = page > 1 ? pageRoute('/archives', page - 1) : '';
       archives.hasNext = () => page < totalPages;
       archives.hasPrevious = () => page > 1;
 
@@ -414,9 +436,8 @@ export async function build() {
         moments: null,
       });
       const html = renderTemplate('archives.html', scope, renderer);
-      publish(page === 1 ? '/archives/' : `/archives/page/${page}/`, html, { css: baseCss });
+      publish(pageRoute('/archives', page), html, { css: baseCss });
     }
-    void grouped;
   }
 
   /* ---- 分类 ---- */
@@ -438,16 +459,14 @@ export async function build() {
     const categoryPosts = data.posts.filter((post) =>
       post.categories.some((item) => item.status.permalink === category.status.permalink),
     );
-    const totalPages = Math.max(1, Math.ceil(categoryPosts.length / pageSize));
+    const model = pagedList(categoryPosts, { page: 1, pageSize, baseUrl: category.status.permalink });
+    const totalPages = model.totalPages;
     for (let page = 1; page <= totalPages; page += 1) {
-      const slice = categoryPosts.slice((page - 1) * pageSize, page * pageSize);
-      const posts = pagedList(slice, {
-        page,
-        pageSize,
-        baseUrl: category.status.permalink.replace(/\/$/, ''),
-      });
-      posts.nextUrl = page < totalPages ? `${category.status.permalink}page/${page + 1}/` : '';
-      posts.prevUrl = page > 1 ? (page === 2 ? category.status.permalink : `${category.status.permalink}page/${page - 1}/`) : '';
+      const posts = { ...model };
+      posts.page = page;
+      posts.items = categoryPosts.slice((page - 1) * pageSize, page * pageSize);
+      posts.nextUrl = page < totalPages ? pageRoute(category.status.permalink, page + 1) : '';
+      posts.prevUrl = page > 1 ? pageRoute(category.status.permalink, page - 1) : '';
       posts.hasNext = () => page < totalPages;
       posts.hasPrevious = () => page > 1;
 
@@ -462,7 +481,7 @@ export async function build() {
         archives: null,
       });
       const html = renderTemplate('category.html', scope, renderer);
-      publish(page === 1 ? category.status.permalink : `${category.status.permalink}page/${page}/`, html, {
+      publish(pageRoute(category.status.permalink, page), html, {
         css: baseCss,
       });
     }
@@ -487,12 +506,14 @@ export async function build() {
     const tagPosts = data.posts.filter((post) =>
       post.tags.some((item) => item.status.permalink === tag.status.permalink),
     );
-    const totalPages = Math.max(1, Math.ceil(tagPosts.length / pageSize));
+    const model = pagedList(tagPosts, { page: 1, pageSize, baseUrl: tag.status.permalink });
+    const totalPages = model.totalPages;
     for (let page = 1; page <= totalPages; page += 1) {
-      const slice = tagPosts.slice((page - 1) * pageSize, page * pageSize);
-      const posts = pagedList(slice, { page, pageSize, baseUrl: tag.status.permalink.replace(/\/$/, '') });
-      posts.nextUrl = page < totalPages ? `${tag.status.permalink}page/${page + 1}/` : '';
-      posts.prevUrl = page > 1 ? (page === 2 ? tag.status.permalink : `${tag.status.permalink}page/${page - 1}/`) : '';
+      const posts = { ...model };
+      posts.page = page;
+      posts.items = tagPosts.slice((page - 1) * pageSize, page * pageSize);
+      posts.nextUrl = page < totalPages ? pageRoute(tag.status.permalink, page + 1) : '';
+      posts.prevUrl = page > 1 ? pageRoute(tag.status.permalink, page - 1) : '';
       posts.hasNext = () => page < totalPages;
       posts.hasPrevious = () => page > 1;
 
@@ -508,7 +529,7 @@ export async function build() {
         archives: null,
       });
       const html = renderTemplate('tag.html', scope, renderer);
-      publish(page === 1 ? tag.status.permalink : `${tag.status.permalink}page/${page}/`, html, { css: baseCss });
+      publish(pageRoute(tag.status.permalink, page), html, { css: baseCss });
     }
   }
 
@@ -627,15 +648,17 @@ export async function build() {
   {
     const momentTags = [...new Set(data.moments.flatMap((moment) => moment.spec.tags || []))].map((name) => ({
       name,
-      permalink: `/moments/?tag=${encodeURIComponent(name)}`,
+      permalink: `/moments.html?tag=${encodeURIComponent(name)}`,
     }));
-    const totalPages = Math.max(1, Math.ceil(data.moments.length / pageSize));
+    const model = pagedList(data.moments, { page: 1, pageSize, baseUrl: '/moments' });
+    const totalPages = model.totalPages;
     for (let page = 1; page <= totalPages; page += 1) {
-      const slice = data.moments.slice((page - 1) * pageSize, page * pageSize);
-      const moments = pagedList(slice, { page, pageSize, baseUrl: '/moments' });
+      const moments = { ...model };
+      moments.page = page;
+      moments.items = data.moments.slice((page - 1) * pageSize, page * pageSize);
       moments.total = data.moments.length;
-      moments.nextUrl = page < totalPages ? `/moments/page/${page + 1}/` : '';
-      moments.prevUrl = page > 1 ? (page === 2 ? '/moments/' : `/moments/page/${page - 1}/`) : '';
+      moments.nextUrl = page < totalPages ? pageRoute('/moments', page + 1) : '';
+      moments.prevUrl = page > 1 ? pageRoute('/moments', page - 1) : '';
       moments.hasNext = () => page < totalPages;
       moments.hasPrevious = () => page > 1;
 
@@ -652,7 +675,7 @@ export async function build() {
         moment: null,
       });
       const html = renderTemplate('moments.html', scope, renderer);
-      publish(page === 1 ? '/moments/' : `/moments/page/${page}/`, html, { css: baseCss });
+      publish(pageRoute('/moments', page), html, { css: baseCss });
     }
 
     for (const moment of data.moments) {
@@ -694,23 +717,34 @@ export async function build() {
     publish('/photos/', html, { css: baseCss });
 
     for (const group of data.photoGroups) {
-      const list = pagedList(group.photos, { pageSize: 60, baseUrl: group.status.permalink.replace(/\/$/, '') });
-      const scope = baseScope.child({
-        title: '图库',
-        photos: list,
-        photoFinder: { groupBy: () => data.photoGroups },
-        param: { group: [group.metadata.name], ungrouped: [] },
-        posts: null,
-        archives: null,
-        categories: null,
-        category: null,
-        singlePage: null,
-        linksTitle: null,
-        moment: null,
-        moments: null,
-      });
-      const htmlGroup = renderTemplate('photos.html', scope, renderer);
-      publish(group.status.permalink, htmlGroup, { css: baseCss });
+      const gmodel = pagedList(group.photos, { page: 1, pageSize: 60, baseUrl: group.status.permalink });
+      const groupPages = gmodel.totalPages;
+      for (let page = 1; page <= groupPages; page += 1) {
+        const list = { ...gmodel };
+        list.page = page;
+        list.items = group.photos.slice((page - 1) * 60, page * 60);
+        list.nextUrl = page < groupPages ? pageRoute(group.status.permalink, page + 1) : '';
+        list.prevUrl = page > 1 ? pageRoute(group.status.permalink, page - 1) : '';
+        list.hasNext = () => page < groupPages;
+        list.hasPrevious = () => page > 1;
+
+        const scope = baseScope.child({
+          title: '图库',
+          photos: list,
+          photoFinder: { groupBy: () => data.photoGroups },
+          param: { group: [group.metadata.name], ungrouped: [] },
+          posts: null,
+          archives: null,
+          categories: null,
+          category: null,
+          singlePage: null,
+          linksTitle: null,
+          moment: null,
+          moments: null,
+        });
+        const htmlGroup = renderTemplate('photos.html', scope, renderer);
+        publish(pageRoute(group.status.permalink, page), htmlGroup, { css: baseCss });
+      }
     }
   }
 

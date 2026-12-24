@@ -8,10 +8,10 @@
       </svg>
       <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"></a>
     </h3>
-    <span class="repo-visibility">Public</span>
+    <span class="repo-visibility">公开</span>
   </div>
-  <p class="repo-desc" th:text="${post.status.excerpt ?: 'No description provided.'}">
-    No description provided.
+  <p class="repo-desc" th:text="${post.status.excerpt ?: '暂无摘要'}">
+    暂无摘要
   </p>
   <div class="repo-meta">
     <span class="language-dot"></span>
@@ -23,9 +23,9 @@
         th:text="${cat.spec.displayName}"
       ></a>
     </span>
-    <span th:unless="${not #lists.isEmpty(post.categories)}">Markdown</span>
-    <time th:text="|Updated ${#temporals.format(post.spec.publishTime, 'MMM d')}|"
-      >Updated now</time
+    <span th:unless="${not #lists.isEmpty(post.categories)}">未分类</span>
+    <time th:text="|更新于 ${#temporals.format(post.spec.publishTime, 'MMM d')}|"
+      >更新于</time
     >
   </div>
 </li>

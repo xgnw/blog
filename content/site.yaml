@@ -237,25 +237,25 @@ menu:
   - name: 首页
     href: /
   - name: 文章
-    href: /archives
+    href: /archives.html
   - name: 瞬间
-    href: /moments
+    href: /moments.html
   - name: 图库
-    href: /photos
+    href: /photos.html
   - name: 作品
-    href: /works
+    href: /works.html
   - name: 角色
-    href: /characters
+    href: /characters.html
   - name: 友链
-    href: /links
+    href: /links.html
   - name: 留言
-    href: /message
+    href: /message.html
   - name: Love
-    href: /love
+    href: /love.html
   - name: 赞助
-    href: /sponsor
+    href: /sponsor.html
   - name: 关于
-    href: /about
+    href: /about.html
 
 # 分类与标签的补充信息（可选）：描述会显示在列表页，标签色用于标签云
 taxonomy:
@@ -292,7 +292,7 @@ taxonomy:
       color: '#a475f9'
 
 pagination:
-  pageSize: 10
+  pageSize: 8
 
 # 评论：默认用自带的（Cloudflare Pages Functions + D1，同域 /api/comments）。
 # 想换成 giscus：provider 改成 giscus，补全下面 4 个参数即可。

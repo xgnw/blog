@@ -16,7 +16,7 @@
   <section class="repositories-page">
     <div class="repositories-toolbar">
       <button class="repository-search" type="button" data-search-trigger aria-label="搜索文章">
-        Find an article...
+        搜索文章…
       </button>
       <div class="repository-filters" aria-label="文章筛选">
         <button
@@ -91,9 +91,9 @@
                 <span th:unless="${not #lists.isEmpty(post.categories)}">未分类</span>
                 <time
                   th:datetime="${post.spec.publishTime}"
-                  th:text="|Updated ${#temporals.format(post.spec.publishTime, 'MMM d')}|"
+                  th:text="|更新于 ${#temporals.format(post.spec.publishTime, 'MMM d')}|"
                 >
-                  Updated now
+                  更新于
                 </time>
               </div>
             </div>
@@ -145,9 +145,9 @@
   </section>
 
   <nav class="pagination" th:if="${archives.hasPrevious() || archives.hasNext()}">
-    <a th:if="${archives.hasPrevious()}" th:href="@{${archives.prevUrl}}">Previous</a>
+    <a th:if="${archives.hasPrevious()}" th:href="@{${archives.prevUrl}}">上一页</a>
     <span th:text="|${archives.page} / ${archives.totalPages}|"></span>
-    <a th:if="${archives.hasNext()}" th:href="@{${archives.nextUrl}}">Next</a>
+    <a th:if="${archives.hasNext()}" th:href="@{${archives.nextUrl}}">下一页</a>
   </nav>
   <nav class="post-side-actions" aria-label="页面快捷操作">
     <button

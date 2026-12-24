@@ -2,7 +2,7 @@
   <header class="business-hero">
     <div class="business-hero-copy">
       <span class="business-eyebrow"
-        ><iconify-icon icon="octicon:briefcase-16"></iconify-icon> SERVICES</span
+        ><iconify-icon icon="octicon:briefcase-16"></iconify-icon> 服务</span
       >
       <h1 th:text="${businessConfig.title ?: '我可以为你做什么'}">我可以为你做什么</h1>
       <p
@@ -37,7 +37,7 @@
             th:text="${serviceStat.index < 9 ? '0' + (serviceStat.index + 1) : serviceStat.index + 1}"
             >01</span
           >
-          <span class="business-card-kicker">TECH SERVICE</span>
+          <span class="business-card-kicker">技术服务</span>
           <iconify-icon
             class="business-card-arrow"
             icon="octicon:arrow-up-right-16"
@@ -74,7 +74,7 @@
             ></iconify-icon>
           </span>
           <div>
-            <span class="business-eyebrow">TECH SERVICE</span>
+            <span class="business-eyebrow">技术服务</span>
             <h2 th:text="${service.name}">服务器运维</h2>
           </div>
         </div>

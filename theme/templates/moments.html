@@ -15,7 +15,7 @@
   <section class="moments-page">
     <header class="links-hero moments-hero">
       <div>
-        <p class="links-eyebrow">Moments</p>
+        <p class="links-eyebrow">瞬间</p>
         <h1 th:text="${title ?: '瞬间'}">瞬间</h1>
         <p>把轻量的想法、照片和日常记录放在这里。</p>
       </div>
@@ -26,7 +26,7 @@
     </header>
 
     <nav class="moment-tags" th:if="${tags != null and not #lists.isEmpty(tags)}">
-      <a class="tag" th:href="@{/moments}">全部</a>
+      <a class="tag" th:href="@{/moments.html}">全部</a>
       <a
         class="tag"
         th:each="tag : ${tags}"
@@ -43,7 +43,7 @@
 
     <ol class="moments-list" th:if="${moments != null and not #lists.isEmpty(moments.items)}">
       <li class="moment-card" th:each="item : ${moments.items}">
-        <a class="moment-avatar" th:href="@{|/moments/${item.metadata.name}|}">
+        <a class="moment-avatar" th:href="@{|/moments/${item.metadata.name}.html|}">
           <img
             th:src="${item.owner?.avatar ?: site.logo ?: 'https://avatars.githubusercontent.com/u/9919?s=80&v=4'}"
             th:alt="${item.owner?.displayName ?: item.owner?.name ?: theme.config.basic.name ?: site.title}"
@@ -54,7 +54,7 @@
             <div>
               <a
                 class="moment-author"
-                th:href="@{|/moments/${item.metadata.name}|}"
+                th:href="@{|/moments/${item.metadata.name}.html|}"
                 th:text="${item.owner?.displayName ?: item.owner?.name ?: theme.config.basic.name ?: site.title}"
               >
                 monster
@@ -69,7 +69,7 @@
             </div>
             <a
               class="moment-permalink"
-              th:href="@{|/moments/${item.metadata.name}|}"
+              th:href="@{|/moments/${item.metadata.name}.html|}"
               aria-label="打开瞬间"
             >
               <iconify-icon icon="octicon:link-external-16"></iconify-icon>
@@ -119,14 +119,14 @@
           </div>
 
           <footer class="moment-footer">
-            <a th:href="@{|/moments/${item.metadata.name}#comments|}">
+            <a th:href="@{|/moments/${item.metadata.name}.html#comments|}">
               <iconify-icon icon="octicon:comment-16"></iconify-icon>
               <span th:text="${item.stats?.approvedComment ?: 0}">0</span>
             </a>
             <span class="moment-tag-list" th:if="${not #lists.isEmpty(item.spec.tags)}">
               <a
                 th:each="tag : ${item.spec.tags}"
-                th:href="@{/moments(tag=${tag})}"
+                th:href="@{/moments.html(tag=${tag})}"
                 th:text="|#${tag}|"
               ></a>
             </span>
@@ -140,9 +140,9 @@
     class="pagination"
     th:if="${moments != null and (moments.hasPrevious() || moments.hasNext())}"
   >
-    <a th:if="${moments.hasPrevious()}" th:href="@{${moments.prevUrl}}">Previous</a>
+    <a th:if="${moments.hasPrevious()}" th:href="@{${moments.prevUrl}}">上一页</a>
     <span th:text="|${moments.page} / ${moments.totalPages}|"></span>
-    <a th:if="${moments.hasNext()}" th:href="@{${moments.nextUrl}}">Next</a>
+    <a th:if="${moments.hasNext()}" th:href="@{${moments.nextUrl}}">下一页</a>
   </nav>
   <nav class="post-side-actions" aria-label="页面快捷操作">
     <button

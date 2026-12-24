@@ -131,7 +131,7 @@
               ></iconify-icon>
               <span>首页</span>
             </a>
-            <a class="{{activePosts}}" th:href="@{/archives}">
+            <a class="{{activePosts}}" th:href="@{/archives.html}">
               <iconify-icon
                 class="tab-icon"
                 th:attr="icon=${theme.config.icons.posts ?: 'octicon:repo-16'}"
@@ -139,21 +139,21 @@
               <span>文章</span>
               <span class="counter" th:text="${siteStats.post ?: 0}">0</span>
             </a>
-            <a class="{{activeProjects}}" th:href="@{/categories/default}">
+            <a class="{{activeProjects}}" th:href="@{/categories/default.html}">
               <iconify-icon
                 class="tab-icon"
                 th:attr="icon=${theme.config.icons.default_category ?: 'octicon:bookmark-16'}"
               ></iconify-icon>
               <span>默认分类</span>
             </a>
-            <a class="{{activeHome}}" th:href="@{/about}">
+            <a class="{{activeHome}}" th:href="@{/about.html}">
               <iconify-icon
                 class="tab-icon"
                 th:attr="icon=${theme.config.icons.about ?: 'octicon:person-16'}"
               ></iconify-icon>
               <span>关于</span>
             </a>
-            <a th:href="@{/services}">
+            <a th:href="@{/services.html}">
               <iconify-icon
                 class="tab-icon"
                 th:attr="icon=${theme.config.icons.business ?: 'octicon:briefcase-16'}"
@@ -292,7 +292,7 @@
             placeholder="搜索文章..."
             aria-label="搜索文章"
           />
-          <button type="button" data-search-close aria-label="Close search">Esc</button>
+          <button type="button" data-search-close aria-label="关闭搜索">Esc</button>
         </form>
         <div class="search-status" data-search-status>输入关键词搜索</div>
         <div class="search-results" data-search-results></div>
@@ -368,7 +368,7 @@
               th:if="${theme.config.basic.show_stats}"
               th:with="siteStats=${siteStatsFinder.getStats()}"
             >
-              <a th:href="@{/archives}">
+              <a th:href="@{/archives.html}">
                 <span class="profile-stat-count" th:text="${siteStats.post ?: 0}">0</span>
                 <span>文章</span>
               </a>

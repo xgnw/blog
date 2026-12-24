@@ -1561,11 +1561,11 @@ const createResultItem = (hit: SearchHit) => {
 
   const title = document.createElement("span");
   title.className = "search-result-title";
-  title.textContent = hit.title || "Untitled";
+  title.textContent = hit.title || "未命名";
 
   const description = document.createElement("span");
   description.className = "search-result-desc";
-  description.textContent = hit.description || hit.content || "No description provided.";
+  description.textContent = hit.description || hit.content || "暂无摘要";
 
   link.append(title, description);
   return link;

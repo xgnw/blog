@@ -14,7 +14,7 @@
 
   <article class="moment-detail">
     <header class="article-header moment-detail-header">
-      <a class="moment-back-link" th:href="@{/moments}">
+      <a class="moment-back-link" th:href="@{/moments.html}">
         <iconify-icon icon="octicon:arrow-left-16"></iconify-icon>
         <span>返回瞬间</span>
       </a>
@@ -92,7 +92,7 @@
       <span class="moment-tag-list" th:if="${not #lists.isEmpty(moment.spec.tags)}">
         <a
           th:each="tag : ${moment.spec.tags}"
-          th:href="@{/moments(tag=${tag})}"
+          th:href="@{/moments.html(tag=${tag})}"
           th:text="|#${tag}|"
         ></a>
       </span>

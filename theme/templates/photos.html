@@ -19,7 +19,7 @@
   >
     <header class="links-hero photos-hero">
       <div>
-        <p class="links-eyebrow">Photos</p>
+        <p class="links-eyebrow">图库</p>
         <h1 th:text="${title ?: '图库'}">图库</h1>
         <p>光影、地点与日常。</p>
       </div>
@@ -38,7 +38,7 @@
         class="photo-album"
         th:each="group : ${photoFinder.groupBy()}"
         th:if="${group.photos != null and not #lists.isEmpty(group.photos)}"
-        th:href="@{|/photos/${group.metadata.name}/|}"
+        th:href="@{|/photos/${group.metadata.name}.html|}"
       >
         <span
           class="photo-album-cover"
@@ -61,7 +61,7 @@
       <a
         class="photo-album"
         th:if="${ungroupedPhotos != null and not #lists.isEmpty(ungroupedPhotos)}"
-        th:href="@{/photos/}"
+        th:href="@{/photos.html}"
       >
         <span class="photo-album-cover">
           <img
@@ -84,7 +84,7 @@
       class="photo-gallery-toolbar"
       th:if="${not #lists.isEmpty(param.group) or not #lists.isEmpty(param.ungrouped)}"
     >
-      <a class="photo-gallery-back" th:href="@{/photos}">
+      <a class="photo-gallery-back" th:href="@{/photos.html}">
         <iconify-icon icon="octicon:arrow-left-16" aria-hidden="true"></iconify-icon>
         <span>全部影集</span>
       </a>
@@ -128,9 +128,9 @@
     class="pagination"
     th:if="${photos != null and not #lists.isEmpty(param.group) and #lists.isEmpty(param.ungrouped) and (photos.hasPrevious() || photos.hasNext())}"
   >
-    <a th:if="${photos.hasPrevious()}" th:href="@{${photos.prevUrl}}">Previous</a>
+    <a th:if="${photos.hasPrevious()}" th:href="@{${photos.prevUrl}}">上一页</a>
     <span th:text="|${photos.page} / ${photos.totalPages}|"></span>
-    <a th:if="${photos.hasNext()}" th:href="@{${photos.nextUrl}}">Next</a>
+    <a th:if="${photos.hasNext()}" th:href="@{${photos.nextUrl}}">下一页</a>
   </nav>
   <nav class="post-side-actions" aria-label="页面快捷操作">
     <button

@@ -15,7 +15,7 @@
 
   <section class="section-heading">
     <h2>最新文章</h2>
-    <a th:href="@{/archives}">更多文章</a>
+    <a th:href="@{/archives.html}">更多文章</a>
   </section>
 
   <ul class="repo-grid pinned-repos">
@@ -69,7 +69,7 @@
         </div>
         <div class="contribution-footer">
           <a
-            th:href="@{/archives}"
+            th:href="@{/archives.html}"
             th:text="${theme.config.basic.contribution_graph_english == true ? 'View all posts' : '查看全部文章'}"
             >View all posts</a
           >

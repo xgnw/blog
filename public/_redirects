@@ -1,6 +1,50 @@
 # 旧链接兼容（Cloudflare Pages / Netlify 通用）
-# 文章地址已改为 /<slug>.html，旧的 /posts/<slug>/ 与 Halo 的 /archives/<slug> 一并 301 过去
+# 本站已全部改成 .html 结尾：/archives.html、/tags/xxx.html、/moments/2026-12-24-x.html …
+
+# ---- 分页（必须排在 :name 规则之前）----
+/archives/page/:n /archives/page/:n.html 301
+/moments/page/:n /moments/page/:n.html 301
+
+# ---- 旧文章地址 ----
 /archives/:name /:name.html 301
 /archives/:name/ /:name.html 301
 /posts/:name /:name.html 301
 /posts/:name/ /:name.html 301
+
+# ---- 一级页面 ----
+/archives /archives.html 301
+/archives/ /archives.html 301
+/categories /categories.html 301
+/categories/ /categories.html 301
+/tags /tags.html 301
+/tags/ /tags.html 301
+/moments /moments.html 301
+/moments/ /moments.html 301
+/photos /photos.html 301
+/photos/ /photos.html 301
+/works /works.html 301
+/works/ /works.html 301
+/links /links.html 301
+/links/ /links.html 301
+/love /love.html 301
+/love/ /love.html 301
+/message /message.html 301
+/message/ /message.html 301
+/sponsor /sponsor.html 301
+/sponsor/ /sponsor.html 301
+/services /services.html 301
+/services/ /services.html 301
+/about /about.html 301
+/about/ /about.html 301
+/characters /characters.html 301
+/characters/ /characters.html 301
+
+# ---- 分类 / 标签 / 瞬间 / 图库明细 ----
+/categories/:name /categories/:name.html 301
+/categories/:name/ /categories/:name.html 301
+/tags/:name /tags/:name.html 301
+/tags/:name/ /tags/:name.html 301
+/moments/:id /moments/:id.html 301
+/moments/:id/ /moments/:id.html 301
+/photos/:g /photos/:g.html 301
+/photos/:g/ /photos/:g.html 301

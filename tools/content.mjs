@@ -172,7 +172,7 @@ export function loadContent(rootDir) {
           hideFromList: false,
           priority: 0,
         },
-        status: { permalink: `/categories/${slug}/`, postCount: 0 },
+        status: { permalink: `/categories/${slug}.html`, postCount: 0 },
         _posts: [],
       });
     }
@@ -190,7 +190,7 @@ export function loadContent(rootDir) {
       tags.set(slug, {
         metadata: { name: slug, creationTimestamp: toIso(extra.creationTimestamp) },
         spec: { displayName: name, slug, color: extra.color || '#0969da' },
-        status: { permalink: `/tags/${slug}/`, postCount: 0 },
+        status: { permalink: `/tags/${slug}.html`, postCount: 0 },
         _posts: [],
       });
     }
@@ -311,7 +311,7 @@ export function loadContent(rootDir) {
         priority: 0,
         excerpt: fm.excerpt || makeExcerpt(html, 80),
       },
-      status: { permalink: `/${slug}/`, excerpt: fm.excerpt || makeExcerpt(html, 80) },
+      status: { permalink: `/${slug}.html`, excerpt: fm.excerpt || makeExcerpt(html, 80) },
       content: { content: html, raw: parsed.content || '' },
       _plain: plainText(html),
     });
@@ -343,7 +343,7 @@ export function loadContent(rootDir) {
         avatar: siteInfo.logo,
       },
       stats: { upvote: Number(item.upvote ?? 0), approvedComment: Number(item.comment ?? 0) },
-      status: { permalink: `/moments/${id}/` },
+      status: { permalink: `/moments/${id}.html` },
       _plain: plainText(html) || (item.content || ''),
     };
   });
@@ -366,7 +366,7 @@ export function loadContent(rootDir) {
           groupName: group.name || '',
           description: photo.description || '',
         },
-        status: { permalink: `/photos/${groupSlug}/${index + 1}/` },
+        status: { permalink: `/photos/${groupSlug}/${index + 1}.html` },
       };
       photos.push(photoItem);
       groupPhotos.push(photoItem);
@@ -374,7 +374,7 @@ export function loadContent(rootDir) {
     photoGroups.push({
       metadata: { name: groupSlug, creationTimestamp: toIso(group.date) },
       spec: { displayName: group.name || '未命名影集', description: group.description || '' },
-      status: { permalink: `/photos/${groupSlug}/`, photoCount: groupPhotos.length },
+      status: { permalink: `/photos/${groupSlug}.html`, photoCount: groupPhotos.length },
       photos: groupPhotos,
     });
   }
@@ -383,7 +383,7 @@ export function loadContent(rootDir) {
   const linkGroups = (Array.isArray(linksRaw) ? linksRaw : []).map((group, groupIndex) => ({
     metadata: { name: slugify(group.name || `group-${groupIndex + 1}`) },
     spec: { displayName: group.name || '默认分组', priority: groupIndex },
-    status: { permalink: '/links/' },
+    status: { permalink: '/links.html' },
     links: (group.links || []).map((link, index) => ({
       metadata: { name: slugify(`${link.name}-${index}`) },
       spec: {
