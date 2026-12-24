@@ -410,6 +410,205 @@ fn stamp() -> u64 {
         .unwrap_or(0)
 }
 
+/* ----------------------------- 新建 / 删除 / 插图 ----------------------------- */
+
+/// UTC+8 下的 (日期, 日期时间, 紧凑日期)
+fn now_parts() -> (String, String, String) {
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+        + 8 * 3600;
+    let days = (secs / 86400) as i64;
+    let rem = secs % 86400;
+    let (h, mi, s) = (rem / 3600, (rem % 3600) / 60, rem % 60);
+    let (y, m, d) = civil_from_days(days);
+    (
+        format!("{:04}-{:02}-{:02}", y, m, d),
+        format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", y, m, d, h, mi, s),
+        format!("{:04}{:02}{:02}", y, m, d),
+    )
+}
+
+fn civil_from_days(z: i64) -> (i64, u32, u32) {
+    let z = z + 719468;
+    let era = if z >= 0 { z } else { z - 146096 } / 146097;
+    let doe = (z - era * 146097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let y = yoe as i64 + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
+    (if m <= 2 { y + 1 } else { y }, m, d)
+}
+
+/// 标题转 slug：保留字母数字与中日韩字符，其余折成 -
+fn slugify(title: &str) -> String {
+    let mut out = String::new();
+    let mut last_dash = false;
+    for ch in title.trim().chars() {
+        if ch.is_alphanumeric() || (ch as u32) > 0x2E80 {
+            out.push(ch);
+            last_dash = false;
+        } else if !last_dash {
+            out.push('-');
+            last_dash = true;
+        }
+    }
+    let t: String = out.trim_matches('-').chars().take(40).collect();
+    if t.is_empty() {
+        "post".to_string()
+    } else {
+        t
+    }
+}
+
+/// "运维, 折腾 脚本" -> "[运维, 折腾, 脚本]"
+fn yaml_list(raw: &str) -> String {
+    let items: Vec<&str> = raw
+        .split(|c: char| c == ',' || c == '，' || c == ';' || c == '；')
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .collect();
+    format!("[{}]", items.join(", "))
+}
+
+#[tauri::command]
+fn new_post(title: String, categories: String, tags: String) -> Result<String, String> {
+    let title = title.trim().to_string();
+    if title.is_empty() {
+        return Err("标题不能为空".into());
+    }
+    let dir = posts_dir();
+    fs::create_dir_all(&dir).map_err(|e| format!("建不了文章目录：{}", e))?;
+    let (_, dt, ymd) = now_parts();
+    let slug = slugify(&title);
+    let mut name = format!("{}-{}.md", ymd, slug);
+    let mut n = 2;
+    while dir.join(&name).exists() {
+        name = format!("{}-{}-{}.md", ymd, slug, n);
+        n += 1;
+        if n > 99 {
+            return Err("同名文件太多，换个标题".into());
+        }
+    }
+    let body = format!(
+        "---\ntitle: {}\ndate: {}\ncategories: {}\ntags: {}\nslug: {}\n---\n\n写点什么…\n",
+        title,
+        dt,
+        yaml_list(&categories),
+        yaml_list(&tags),
+        slug
+    );
+    fs::write(dir.join(&name), body).map_err(|e| format!("写入失败：{}", e))?;
+    Ok(name)
+}
+
+/// 删除=挪进 content/.trash，误删还能捞回来
+#[tauri::command]
+fn delete_post(file: String) -> Result<String, String> {
+    let p = safe_post_path(&file)?;
+    let trash = site_root().join("content").join(".trash");
+    fs::create_dir_all(&trash).map_err(|e| format!("建不了回收站：{}", e))?;
+    let target = trash.join(format!("{}.{}", file, stamp()));
+    fs::rename(&p, &target).map_err(|e| format!("移动失败：{}", e))?;
+    let _ = fs::remove_file(p.with_extension("md.bak"));
+    Ok(format!("已把 {} 移到 content/.trash", file))
+}
+
+fn b64_decode(s: &str) -> Result<Vec<u8>, String> {
+    let mut table = [255u8; 256];
+    for (i, c) in b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        .iter()
+        .enumerate()
+    {
+        table[*c as usize] = i as u8;
+    }
+    let mut out: Vec<u8> = Vec::with_capacity(s.len() / 4 * 3);
+    let mut buf: u32 = 0;
+    let mut bits: u32 = 0;
+    for ch in s.bytes() {
+        if ch == b'=' || ch == b'\n' || ch == b'\r' || ch == b' ' {
+            continue;
+        }
+        let v = table[ch as usize];
+        if v == 255 {
+            return Err("图片数据不是合法 base64".into());
+        }
+        buf = (buf << 6) | v as u32;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push(((buf >> bits) & 0xFF) as u8);
+        }
+    }
+    Ok(out)
+}
+
+fn safe_name(name: &str) -> String {
+    let base = name.rsplit(['/', '\\']).next().unwrap_or(name);
+    let mut out = String::new();
+    for ch in base.chars() {
+        if ch.is_alphanumeric() || ch == '.' || ch == '-' || ch == '_' {
+            out.push(ch);
+        } else {
+            out.push('-');
+        }
+    }
+    let t: String = out.chars().take(60).collect();
+    if t.is_empty() {
+        "image.png".to_string()
+    } else {
+        t
+    }
+}
+
+/// 图片落到 public/uploads/YYYY/MM/（构建时会整体拷进 dist），返回站内绝对路径
+#[tauri::command]
+fn save_image(file_name: String, data_b64: String) -> Result<String, String> {
+    let bytes = b64_decode(&data_b64)?;
+    if bytes.is_empty() {
+        return Err("图片是空的".into());
+    }
+    if bytes.len() > 20 * 1024 * 1024 {
+        return Err("图片超过 20MB，先压一下".into());
+    }
+    let (_, _, ymd) = now_parts();
+    let (y, m) = (&ymd[0..4], &ymd[4..6]);
+    let dir = site_root().join("public").join("uploads").join(y).join(m);
+    fs::create_dir_all(&dir).map_err(|e| format!("建不了上传目录：{}", e))?;
+    let mut name = format!("{}-{}", stamp(), safe_name(&file_name));
+    let mut n = 2;
+    while dir.join(&name).exists() {
+        name = format!("{}-{}-{}", stamp(), n, safe_name(&file_name));
+        n += 1;
+    }
+    fs::write(dir.join(&name), &bytes).map_err(|e| format!("写图片失败：{}", e))?;
+    Ok(format!("/uploads/{}/{}/{}", y, m, name))
+}
+
+/// 打开本地已构建的 dist/index.html 看效果
+#[tauri::command]
+fn open_preview() -> Result<String, String> {
+    let index = site_root().join("dist").join("index.html");
+    if !index.exists() {
+        return Err("还没有 dist/index.html，先点「构建站点」".into());
+    }
+    #[cfg(windows)]
+    {
+        Command::new("cmd")
+            .args(["/C", "start", "", &index.to_string_lossy()])
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    #[cfg(not(windows))]
+    {
+        Command::new("open").arg(&index).spawn().map_err(|e| e.to_string())?;
+    }
+    Ok("已在浏览器打开 dist/index.html".into())
+}
+
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
@@ -422,6 +621,10 @@ fn main() {
             build_site,
             open_site_dir,
             set_site_root,
+            open_preview,
+            new_post,
+            delete_post,
+            save_image,
             stamp
         ])
         .run(tauri::generate_context!())

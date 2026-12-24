@@ -29,7 +29,16 @@ Electron 版（`../desktop`）保留不动，这里是用 **Tauri 2 + 系统 Web
 - 一键构建：调用 `node tools/build.mjs`，把最后几行输出显示在状态栏
 - 打开目录：资源管理器定位到站点根目录
 
-尚未实现（留在 Electron 版）：图片上传、评论管理（D1）、Git 提交推送、wrangler 部署、页脚/导航可视化排序。
+### 第二轮补齐（本轮）
+
+- **新建文章**：填标题 + 分类 + 标签，生成 `content/posts/日期-slug.md`，front-matter 按本站约定写好（中文标题自动做 slug，重名自动加 `-2`）
+- **删除文章**：不真删，移到 `content/.trash/<文件名>.<时间戳>`，顺带清掉 `*.md.bak`
+- **改标题**：只改 front-matter 里的 `title`，文件名和 slug 不动
+- **插入图片**：选本地图片 → 落在 `public/uploads/YYYY/MM/<时间戳>-<文件名>`（构建时 `public/` 整体拷进 `dist/`）→ 光标处插入 `![](/uploads/...)`；单张上限 20 MB
+- **看效果**：浏览器打开 `dist/index.html`
+- 编辑器头部加了字数（去掉 front-matter 与空白后的字符数）、脏标记、批量入口
+
+尚未实现（留在 Electron 版）：评论管理（D1）、Git 提交推送、wrangler 部署、页脚/导航可视化排序。
 
 ## 已知限制
 

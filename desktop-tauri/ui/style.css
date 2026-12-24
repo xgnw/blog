@@ -214,6 +214,50 @@ body {
 }
 .editor-head .file { font-family: var(--mono); color: var(--text); }
 .editor-head .dirty.is-dirty { color: var(--danger); }
+.editor-head .head-tools { display: flex; align-items: center; gap: 8px; }
+.editor-head .sep { color: var(--border); }
+#stat { font-variant-numeric: tabular-nums; }
+
+.btn-mini {
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.btn-danger { color: var(--danger); border-color: #f0b8bc; background: #fff5f6; }
+.btn-danger:hover { background: #ffe9eb; }
+
+/* ---------------- 弹窗 ---------------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 35, 40, .35);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+}
+.modal {
+  width: min(440px, 88vw);
+  padding: 18px 20px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(31, 35, 40, .18);
+  display: grid;
+  gap: 10px;
+}
+.modal h3 { margin: 0 0 2px; font-size: 15px; }
+.modal label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
+.modal input {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.modal input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.modal code { font: 11px var(--mono); background: var(--bg-soft); padding: 1px 4px; border-radius: 3px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
 #editor {
   flex: 1 1 auto;

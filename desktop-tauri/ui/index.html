@@ -16,7 +16,9 @@
     </div>
   </div>
   <div class="actions">
+    <button class="btn" id="btnNew">新建文章</button>
     <button class="btn" id="btnOpen">打开目录</button>
+    <button class="btn" id="btnPreview">看效果</button>
     <button class="btn" id="btnBuild">构建站点</button>
     <button class="btn btn-primary" id="btnSave">保存 <kbd>Ctrl</kbd>+<kbd>S</kbd></button>
   </div>
@@ -42,9 +44,17 @@
   <section class="main" id="mainPosts">
     <div class="editor-head">
       <span class="file" id="curFile">未选择文章</span>
-      <span class="dirty" id="dirty">已保存</span>
+      <span class="head-tools">
+        <span class="dirty" id="dirty">已保存</span>
+        <span class="sep">·</span>
+        <span id="stat">0 字</span>
+        <button class="btn btn-mini" id="btnImage">插入图片</button>
+        <button class="btn btn-mini" id="btnRename">改标题</button>
+        <button class="btn btn-mini btn-danger" id="btnDelete">删除</button>
+      </span>
     </div>
     <textarea id="editor" spellcheck="false" placeholder="从左边选一篇文章开始编辑…"></textarea>
+    <input type="file" id="imgPicker" accept="image/*" class="is-hidden" />
   </section>
 
   <section class="main is-hidden" id="mainSite">
@@ -61,6 +71,20 @@
 </main>
 
 <footer class="statusbar"><span id="status">就绪</span><span class="spacer"></span><span id="ver"></span></footer>
+
+<div class="modal-backdrop is-hidden" id="newModal">
+  <div class="modal">
+    <h3>新建文章</h3>
+    <label>标题<input id="npTitle" placeholder="文章标题" /></label>
+    <label>分类<input id="npCats" placeholder="运维笔记, 折腾记录（可不填）" /></label>
+    <label>标签<input id="npTags" placeholder="Nginx, 容器（可不填）" /></label>
+    <p class="hint">会生成 <code>content/posts/日期-slug.md</code>，front-matter 按本站约定写好。</p>
+    <div class="modal-actions">
+      <button class="btn" id="npCancel">取消</button>
+      <button class="btn btn-primary" id="npOk">创建并编辑</button>
+    </div>
+  </div>
+</div>
 
 <script src="app.js"></script>
 </body>

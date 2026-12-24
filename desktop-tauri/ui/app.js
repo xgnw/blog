@@ -37,6 +37,32 @@ function markDirty() {
   $$("#postList li").forEach((li) => li.classList.toggle("is-dirty", li.dataset.file === state.current && d));
 }
 
+/** 字数：去掉 front-matter 和空白后的字符数 */
+function updateStat() {
+  const body = $("#editor").value.replace(/^---[\s\S]*?\n---\n?/, "").replace(/\s+/g, "");
+  $("#stat").textContent = body.length ? `${body.length} 字` : "0 字";
+}
+
+async function reloadPosts(keepCurrent = true) {
+  const cur = keepCurrent ? state.current : null;
+  state.posts = await invoke("list_posts");
+  state.current = cur;
+  renderPosts();
+}
+
+function insertAtCaret(text) {
+  const ed = $("#editor");
+  const start = ed.selectionStart ?? ed.value.length;
+  const end = ed.selectionEnd ?? start;
+  ed.value = ed.value.slice(0, start) + text + ed.value.slice(end);
+  const caret = start + text.length;
+  ed.setSelectionRange(caret, caret);
+  ed.focus();
+  state.text = ed.value;
+  markDirty();
+  updateStat();
+}
+
 /* ---------------- 文章 ---------------- */
 
 function renderPosts() {
@@ -66,6 +92,7 @@ async function openPost(file) {
     $("#curFile").textContent = "content/posts/" + file;
     renderPosts();
     markDirty();
+    updateStat();
     setStatus(`已打开 ${file}`);
   } catch (e) {
     setStatus(String(e), "error");
@@ -83,10 +110,118 @@ async function savePost() {
     state.text = text;
     state.saved = text;
     markDirty();
+    await reloadPosts(true);
     setStatus(msg + "（原文已备份为 .md.bak）", "ok");
   } catch (e) {
     setStatus(String(e), "error");
   }
+}
+
+const invokeSafe = async (cmd, args) => {
+  try {
+    return { ok: true, value: await invoke(cmd, args) };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+};
+
+/* ---------------- 新建 / 删除 / 改标题 / 插图 ---------------- */
+
+function openNewModal() {
+  $("#npTitle").value = "";
+  $("#npCats").value = "";
+  $("#npTags").value = "";
+  $("#newModal").classList.remove("is-hidden");
+  $("#npTitle").focus();
+}
+
+function closeNewModal() {
+  $("#newModal").classList.add("is-hidden");
+}
+
+async function createPost() {
+  const title = $("#npTitle").value.trim();
+  if (!title) {
+    $("#npTitle").focus();
+    return;
+  }
+  const r = await invokeSafe("new_post", { title, categories: $("#npCats").value, tags: $("#npTags").value });
+  if (!r.ok) {
+    setStatus(r.error, "error");
+    return;
+  }
+  closeNewModal();
+  await reloadPosts(false);
+  await openPost(r.value);
+  setStatus(`已创建 content/posts/${r.value}`, "ok");
+}
+
+async function deleteCurrentPost() {
+  if (!state.current) {
+    setStatus("先选一篇文章", "error");
+    return;
+  }
+  if (!confirm(`把 ${state.current} 移到 content/.trash？\n（不会真删，之后想找回可以进这个目录）`)) return;
+  const r = await invokeSafe("delete_post", { file: state.current });
+  if (!r.ok) {
+    setStatus(r.error, "error");
+    return;
+  }
+  state.current = null;
+  state.text = "";
+  state.saved = "";
+  $("#editor").value = "";
+  $("#curFile").textContent = "未选择文章";
+  markDirty();
+  updateStat();
+  await reloadPosts(false);
+  setStatus(r.value, "ok");
+}
+
+function renameTitle() {
+  if (!state.current) {
+    setStatus("先选一篇文章", "error");
+    return;
+  }
+  const m = $("#editor").value.match(/^---\n([\s\S]*?)\n---/);
+  const old = m ? (m[1].match(/^title:\s*(.*)$/m) || [, ""])[1] : "";
+  const next = prompt("改 front-matter 里的 title（文件名不变）：", old);
+  if (next === null || !next.trim() || next === old) return;
+  if (!m) {
+    setStatus("这篇没有 front-matter，手动改吧", "error");
+    return;
+  }
+  const block = m[1].replace(/^title:.*$/m, `title: ${next.trim()}`);
+  const text = $("#editor").value.replace(/^---\n([\s\S]*?)\n---/, `---\n${block}\n---`);
+  $("#editor").value = text;
+  state.text = text;
+  markDirty();
+  updateStat();
+  setStatus("标题已改，记得 Ctrl+S 保存", "ok");
+}
+
+function insertImageInto(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!file) return;
+  if (!state.current) {
+    setStatus("先打开一篇文章再插图", "error");
+    return;
+  }
+  const reader = new FileReader();
+  setStatus(`正在上传 ${file.name}…`);
+  reader.onload = async () => {
+    const b64 = String(reader.result).split(",")[1] || "";
+    const r = await invokeSafe("save_image", { fileName: file.name, dataB64: b64 });
+    if (!r.ok) {
+      setStatus(r.error, "error");
+      return;
+    }
+    insertAtCaret(`\n![](${r.value})\n`);
+    setStatus(`已插入 ${r.value}（记得 Ctrl+S 保存文章）`, "ok");
+  };
+  reader.onerror = () => setStatus("读不到这个文件", "error");
+  reader.readAsDataURL(file);
 }
 
 /* ---------------- 站点设置 ---------------- */
@@ -145,6 +280,7 @@ async function boot() {
   }
 
   loadSite();
+  updateStat();
 }
 
 $("#postList").addEventListener("click", (ev) => {
@@ -157,6 +293,27 @@ $("#search").addEventListener("input", renderPosts);
 $("#editor").addEventListener("input", () => {
   state.text = $("#editor").value;
   markDirty();
+  updateStat();
+});
+
+$("#btnNew").addEventListener("click", openNewModal);
+$("#npCancel").addEventListener("click", closeNewModal);
+$("#npOk").addEventListener("click", createPost);
+$("#newModal").addEventListener("click", (ev) => {
+  if (ev.target.id === "newModal") closeNewModal();
+});
+$("#npTitle").addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter") createPost();
+  if (ev.key === "Escape") closeNewModal();
+});
+$("#btnDelete").addEventListener("click", deleteCurrentPost);
+$("#btnRename").addEventListener("click", renameTitle);
+$("#btnImage").addEventListener("click", () => $("#imgPicker").click());
+$("#imgPicker").addEventListener("change", insertImageInto);
+
+$("#btnPreview").addEventListener("click", async () => {
+  const r = await invokeSafe("open_preview");
+  setStatus(r.ok ? r.value : r.error, r.ok ? "ok" : "error");
 });
 
 $$(".tab").forEach((tab) => tab.addEventListener("click", () => switchView(tab.dataset.view)));
