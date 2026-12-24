@@ -13,3 +13,6 @@ tools/.icon-cache/
 desktop-tauri/src-tauri/target/
 desktop-tauri/src-tauri/gen/
 InstallationLog.txt
+
+# 客户端保存时自动生成的备份
+*.bak
