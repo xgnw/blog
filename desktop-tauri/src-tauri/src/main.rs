@@ -636,8 +636,106 @@ fn open_preview() -> Result<String, String> {
     Ok("已在浏览器打开 dist/index.html".into())
 }
 
+/* ----------------------------- 单实例 / 崩溃日志 ----------------------------- */
+
+/// 窗口标题必须和 tauri.conf.json 里的一致，用来找已开着的那个窗口
+const APP_TITLE: &str = "星阁 · 一个把想法点着、织成页、再发出去的地方";
+
+#[cfg(windows)]
+fn wide(s: &str) -> Vec<u16> {
+    s.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+/// 用命名互斥量判断是否已有实例：第二个实例若继续初始化 WebView2，
+/// 会因界面数据目录被占用而 panic → abort（0xc0000409），所以必须先挡住。
+#[cfg(windows)]
+fn already_running() -> bool {
+    use windows_sys::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
+    use windows_sys::Win32::System::Threading::CreateMutexW;
+    let name = wide("Local\\Xignew.SingleInstance");
+    unsafe {
+        let handle = CreateMutexW(std::ptr::null(), 0, name.as_ptr());
+        if handle.is_null() {
+            // 建不出来就放行，宁可多开一个也别把人挡在门外
+            return false;
+        }
+        // 句柄随进程释放，故意不关
+        GetLastError() == ERROR_ALREADY_EXISTS
+    }
+}
+
+/// 把已经开着的窗口叫到前台
+#[cfg(windows)]
+fn focus_running_window() {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        FindWindowW, SetForegroundWindow, ShowWindow, SW_RESTORE,
+    };
+    let title = wide(APP_TITLE);
+    unsafe {
+        let hwnd = FindWindowW(std::ptr::null(), title.as_ptr());
+        if !hwnd.is_null() {
+            ShowWindow(hwnd, SW_RESTORE);
+            SetForegroundWindow(hwnd);
+        }
+    }
+}
+
+/// 启动失败时弹个原生提示，而不是直接闪退
+#[cfg(windows)]
+fn fatal_dialog(msg: &str) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+    let text = wide(msg);
+    let caption = wide("星阁 Xignew");
+    unsafe {
+        MessageBoxW(std::ptr::null_mut(), text.as_ptr(), caption.as_ptr(), MB_OK | MB_ICONERROR);
+    }
+}
+
+#[cfg(not(windows))]
+fn fatal_dialog(msg: &str) {
+    eprintln!("{}", msg);
+}
+
+/// panic 时把原因落到 %APPDATA%\Xignew\crash.log，方便事后查
+fn install_panic_hook() {
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let mut text = format!(
+            "[{}] {}\n",
+            now_parts().1,
+            info
+        );
+        if let Some(loc) = info.location() {
+            text.push_str(&format!("  位置：{}:{}:{}\n", loc.file(), loc.line(), loc.column()));
+        }
+        if let Some(dir) = config_dir() {
+            let _ = fs::create_dir_all(&dir);
+            if let Ok(mut f) = fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(dir.join("crash.log"))
+            {
+                use std::io::Write;
+                let _ = f.write_all(text.as_bytes());
+            }
+        }
+        default_hook(info);
+    }));
+}
+
 fn main() {
-    tauri::Builder::default()
+    install_panic_hook();
+
+    // 已有实例就把它叫到前台，然后安静退出（不要再来第二个 WebView2）
+    #[cfg(windows)]
+    {
+        if already_running() {
+            focus_running_window();
+            return;
+        }
+    }
+
+    let result = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             app_info,
             list_posts,
@@ -676,6 +774,14 @@ fn main() {
             studio::comments_list,
             studio::comments_exec
         ])
-        .run(tauri::generate_context!())
-        .expect("启动失败");
+        .run(tauri::generate_context!());
+
+    if let Err(err) = result {
+        let msg = format!(
+            "星阁启动失败：{err}\n\n常见原因：后台还留着 xignew.exe 占着界面数据目录。\n可以打开任务管理器结束它，再双击启动。"
+        );
+        eprintln!("{}", msg);
+        fatal_dialog(&msg);
+        std::process::exit(1);
+    }
 }
