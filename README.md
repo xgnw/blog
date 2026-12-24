@@ -28,11 +28,17 @@ npm run serve    # 用 serve 起一个静态服务器预览 dist/
 
 ## 桌面客户端
 
-不想敲命令就双击根目录的 `启动客户端.bat`（Windows）：文章、页面、瞬间、图库、友链、评论都能在里面改，右上角按钮直接构建和部署到 Cloudflare Pages。
+现在的客户端叫**星阁（Xignew）**，在 `desktop-tauri/`（Tauri 2，单个 exe，约 3.5 MB）。写成文章、页面、瞬间、图库、友链、评论都能在界面里改，「构建与部署」页三步走：
 
-客户端可以管理：站点信息、菜单与图标、侧栏社交图标、页脚显示顺序（拖拽 / ↑↓ 调整后写回 `content/site.yaml` 的 `theme.footer.order`）、侧栏站点路牌（牌头 / 站点名 / 副标题 / 链接 / 头像，可增删排序）、在线状态 emoji 选择器（带气泡预览）等。用法见 `desktop/README.md`。
+- **构建站点**：把 `content/` + `theme/` 渲染成 `dist/`，约 2 秒，不联网。
+- **本地预览**：本机起静态服务并用浏览器打开，不影响线上。
+- **推送到 GitHub**：把工作区改动提交并推送到 `github.com/xgnw/blog`；线上是 Git 集成构建，推送完等 Cloudflare 跑完构建就上线，不需要再手动传 `dist`。
 
-客户端用的是 Electron 自带的那个 Node 运行时，**本机不用装 Node.js**，构建脚本和 `wrangler` 都跑在它上面；部署前只需保证这台机器 `wrangler login` 过一次。安装包用 electron-builder 打成免安装 exe（约 118 MB，`desktop/release/HaloStaticStudio-1.0.0.exe`，不进仓库）。
+用法见 `desktop-tauri/README.md`。更早的 Electron 版还在 `desktop/`，可以打开、能构建，但发布请统一走「推送到 GitHub」。
+
+客户端可以管理：站点信息、菜单与图标、侧栏社交图标、页脚显示顺序（拖拽 / ↑↓ 调整后写回 `content/site.yaml` 的 `theme.footer.order`）、侧栏站点路牌（牌头 / 站点名 / 副标题 / 链接 / 头像，可增删排序）、在线状态 emoji 选择器（带气泡预览）等。
+
+星阁自带界面，用系统里的 Node 18+ 跑构建和 `tools/deploy.mjs`（git 推送）；找不到会自动在常见安装目录和其它盘符里找，也可以在 `%APPDATA%\Xignew\config.json` 里用 `node_path` / `git_exe` 指定。
 
 ## 目录结构
 
