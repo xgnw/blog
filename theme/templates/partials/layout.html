@@ -34,7 +34,8 @@
             <a
               th:each="item : ${menu.menuItems}"
               th:with="
-                menuHref=${item.status.href ?: ''},
+                menuHref=${item.status.hrefNoExt ?: (item.status.href ?: '')},
+                menuHrefFull=${item.status.href ?: ''},
                 isHomeMenu=${menuHref == '/' or menuHref == ''},
                 isPostsMenu=${menuHref == '/archives' or menuHref == 'archives' or #strings.startsWith(menuHref, '/archives')},
                 isDefaultCategoryMenu=${menuHref == '/categories/default' or menuHref == 'categories/default'},
@@ -48,7 +49,7 @@
                 isMessageMenu=${menuHref == '/message' or menuHref == 'message' or #strings.startsWith(menuHref, '/message')},
                 isSponsorMenu=${menuHref == '/sponsor' or menuHref == 'sponsor' or #strings.startsWith(menuHref, '/sponsor/')},
                 isLoveMenu=${menuHref == '/love' or menuHref == 'love' or #strings.startsWith(menuHref, '/love/')},
-                isCustomPageMenu=${singlePage != null and singlePage.status?.permalink != null and (singlePage.status.permalink == menuHref or #strings.endsWith(singlePage.status.permalink, menuHref))},
+                isCustomPageMenu=${singlePage != null and singlePage.status?.permalink != null and (singlePage.status.permalink == menuHrefFull or singlePage.status.permalink == menuHref or #strings.endsWith(singlePage.status.permalink, menuHrefFull) or #strings.endsWith(singlePage.status.permalink, menuHref))},
                 isBusinessMenu=${menuHref == '/services' or menuHref == 'services' or menuHref == '/Services' or menuHref == 'Services' or menuHref == '/Business' or menuHref == 'Business' or menuHref == '/business' or menuHref == 'business' or #strings.startsWith(menuHref, '/services/') or #strings.startsWith(menuHref, '/Services/') or #strings.startsWith(menuHref, '/Business/') or #strings.startsWith(menuHref, '/business/')},
                 customMenuIcon=${theme.config.icons.custom_menu_icons != null ? theme.config.icons.custom_menu_icons.^[
                   #this.path == menuHref or ('/' + #this.path) == menuHref or #this.path == ('/' + menuHref)

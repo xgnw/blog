@@ -258,15 +258,25 @@ function buildSiteScope(data) {
     subtitle: siteInfo.description || '',
   };
 
-  const menuItems = (options.menu || []).map((item) => ({
-    metadata: { name: slugify(item.name || item.displayName || 'menu') },
-    spec: {
-      displayName: item.name || item.displayName || '',
-      priority: 0,
-      target: { value: item.target || '_self' },
-    },
-    status: { href: item.href === '/' ? '/' : htmlRoute(item.href || '/'), displayName: item.name || item.displayName || '' },
-  }));
+  const menuItems = (options.menu || []).map((item) => {
+    const href = item.href === '/' ? '/' : htmlRoute(item.href || '/');
+
+    return {
+      metadata: { name: slugify(item.name || item.displayName || 'menu') },
+      spec: {
+        displayName: item.name || item.displayName || '',
+        priority: 0,
+        target: { value: item.target || '_self' },
+      },
+      status: {
+        href,
+        // 去掉 .html 后缀的路径：模板用它判断「这是哪个菜单」来决定图标，
+        // 这样 href 写成 /about.html 也能匹配到 /about 的图标。
+        hrefNoExt: href === '/' ? '/' : href.replace(/\.html$/i, ''),
+        displayName: item.name || item.displayName || '',
+      },
+    };
+  });
 
   const menuFinder = {
     getPrimary: () =>
